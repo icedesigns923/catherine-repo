@@ -1,0 +1,6 @@
+{
+  "name": "ICE Digital Services",
+  "description": "Business systems, bookkeeping, inventory, production control, software setup, and client portal for Nigerian SMEs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

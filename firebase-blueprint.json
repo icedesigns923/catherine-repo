@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and RBAC role metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 180 },
+        "role": { "type": "string", "enum": ["admin", "staff", "client"] },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted admin role lookup document keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 180 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "ClientRecord": {
+      "title": "ClientRecord",
+      "description": "SME client organization linked to an authenticated portal user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 180 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "industry": { "type": "string", "maxLength": 100 },
+        "assignedTeamMember": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["onboarding", "active", "paused", "archived"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "businessName", "contactName", "contactEmail", "contactPhone", "industry", "assignedTeamMember", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Core business systems service offering managed in Admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 5000 },
+        "ctaLabel": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "displayOrder": { "type": "integer" },
+        "status": { "type": "string", "enum": ["published", "draft", "archived"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "summary", "description", "ctaLabel", "imageUrl", "displayOrder", "status", "updatedAt"]
+    },
+    "BlogCategory": {
+      "title": "BlogCategory",
+      "description": "Resource and blog taxonomy category.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "displayOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "displayOrder", "updatedAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Educational resource article or operational guide.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "excerpt": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "body": { "type": "string", "minLength": 20, "maxLength": 30000 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "featuredImage": { "type": "string", "maxLength": 500 },
+        "featuredImageAlt": { "type": "string", "maxLength": 240 },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 220 },
+        "canonicalUrl": { "type": "string", "maxLength": 300 },
+        "relatedServiceSlug": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["published", "draft", "archived"] },
+        "publishedAt": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "excerpt", "body", "categoryId", "categoryName", "authorName", "authorId", "featuredImage", "featuredImageAlt", "seoTitle", "metaDescription", "canonicalUrl", "relatedServiceSlug", "status", "publishedAt", "createdAt", "updatedAt"]
+    },
+    "SoftwareListing": {
+      "title": "SoftwareListing",
+      "description": "Business software evaluation and implementation fit guide.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "bestFor": { "type": "string", "maxLength": 400 },
+        "strengths": { "type": "string", "maxLength": 1200 },
+        "limitations": { "type": "string", "maxLength": 1200 },
+        "pricingNote": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["published", "draft", "archived"] },
+        "displayOrder": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "category", "summary", "bestFor", "strengths", "limitations", "pricingNote", "status", "displayOrder", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Managed media metadata uploaded by staff/admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "downloadUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "altText": { "type": "string", "maxLength": 240 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "sizeBytes": { "type": "integer" },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "storagePath", "downloadUrl", "altText", "mimeType", "sizeBytes", "uploadedBy", "createdAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Public consultation or general enquiry submission.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "minLength": 5, "maxLength": 180 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "serviceInterest": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "source": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "preferredDate": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["new", "contacted", "scheduled", "qualified", "closed"] },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "consentGiven": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "businessName", "email", "phone", "serviceInterest", "message", "source", "preferredDate", "status", "assignedTo", "internalNotes", "consentGiven", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Scheduled client consultation or review session.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "maxLength": 128 },
+        "clientUserId": { "type": "string", "maxLength": 128 },
+        "enquiryId": { "type": "string", "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "topic": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "scheduledAt": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "meetingLink": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientUserId", "enquiryId", "businessName", "contactName", "topic", "scheduledAt", "meetingLink", "status", "notes", "createdAt", "updatedAt"]
+    },
+    "ClientDocument": {
+      "title": "ClientDocument",
+      "description": "Private report or document assigned strictly to one client.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "sizeBytes": { "type": "integer" },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 1000 },
+        "visibility": { "type": "string", "enum": ["client_visible", "internal_only"] },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientUserId", "title", "description", "category", "fileName", "mimeType", "sizeBytes", "storagePath", "downloadUrl", "visibility", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "Client service or technical support ticket.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "businessName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "priority": { "type": "string", "enum": ["normal", "urgent"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "assignedTo": { "type": "string", "maxLength": 120 },
+        "staffReply": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clientId", "clientUserId", "businessName", "subject", "message", "priority", "status", "assignedTo", "staffReply", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Configurable public contact details, homepage messaging, and approved testimonials.",
+      "type": "object",
+      "properties": {
+        "businessPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "businessEmail": { "type": "string", "maxLength": 180 },
+        "officeLocation": { "type": "string", "maxLength": 240 },
+        "bookingCalendarUrl": { "type": "string", "maxLength": 500 },
+        "heroHeadline": { "type": "string", "maxLength": 200 },
+        "heroSupportingCopy": { "type": "string", "maxLength": 500 },
+        "primaryCtaLabel": { "type": "string", "maxLength": 60 },
+        "secondaryCtaLabel": { "type": "string", "maxLength": 60 },
+        "aboutStory": { "type": "string", "maxLength": 4000 },
+        "approvedTestimonialsJson": { "type": "string", "maxLength": 10000 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessPhone", "whatsappNumber", "businessEmail", "officeLocation", "bookingCalendarUrl", "heroHeadline", "heroSupportingCopy", "primaryCtaLabel", "secondaryCtaLabel", "aboutStory", "approvedTestimonialsJson", "updatedBy", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Conversion and CTA interaction telemetry event.",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["form_submit", "whatsapp_click", "phone_click", "consultation_cta", "checklist_download"] },
+        "pagePath": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "label": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventType", "pagePath", "label", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC roles; reads restricted to owner or staff/admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role verification markers."
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "#/entities/ClientRecord" },
+      "description": "Client organizations isolated to owning userId or staff/admin."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Published services readable publicly; draft/archived restricted to staff/admin."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/BlogCategory" },
+      "description": "Blog and resource categories."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Published blog posts readable publicly; drafts restricted to staff/admin."
+    },
+    "/software_listings/{softwareId}": {
+      "schema": { "$ref": "#/entities/SoftwareListing" },
+      "description": "Published software solution guides."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Uploaded media metadata managed by staff/admin."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Public lead capture enquiries; create-only for public, full workflow for staff/admin."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Client appointments isolated to owning clientUserId or staff/admin."
+    },
+    "/client_documents/{docId}": {
+      "schema": { "$ref": "#/entities/ClientDocument" },
+      "description": "Private client reports isolated strictly by clientUserId and visibility."
+    },
+    "/support_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "Client support requests isolated to owning clientUserId or staff/admin."
+    },
+    "/site_settings/{settingKey}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Site configuration; 'public' doc readable publicly, all writes restricted to admin/staff."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative audit logs."
+    },
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Public CTA event tracking; create-only for visitors, read-only for admin/staff."
+    }
+  }
+}
