@@ -10,9 +10,9 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export const metadata: Metadata = {
-  title: 'ICE Digital Services | Business Systems & SME Operations Partner',
+  title: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
   description:
-    'We help Nigerian SMEs organise their finances, manage inventory, improve operations, and implement suitable business technology.',
+    'ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise their records, improve operational accountability and simplify business management.',
   alternates: { canonical: '/' },
 };
 

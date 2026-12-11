@@ -18,9 +18,18 @@ import {
   serverTimestamp,
   where,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, BOOTSTRAPPED_ADMIN_EMAIL } from '@/lib/firebase';
+import { auth, db, googleProvider, isBootstrappedAdminEmail } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
-import { DEFAULT_SITE_SETTINGS, SiteSettingsData } from '@/lib/site-settings';
+import {
+  DEFAULT_SITE_SETTINGS,
+  LEGACY_DEFAULT_ABOUT_STORY,
+  LEGACY_DEFAULT_HERO_COPY,
+  LEGACY_DEFAULT_HERO_COPY_V2,
+  LEGACY_DEFAULT_HERO_HEADLINE,
+  LEGACY_DEFAULT_HERO_HEADLINE_V2,
+  resolveSiteSettingString,
+  SiteSettingsData,
+} from '@/lib/site-settings';
 import { SERVICES_DATA } from '@/lib/content';
 
 export type UserRole = 'admin' | 'staff' | 'client';
@@ -62,12 +71,16 @@ function mergeSiteSettings(d: Partial<SiteSettingsData> | Record<string, unknown
     officeLocation: typeof d.officeLocation === 'string' ? d.officeLocation : DEFAULT_SITE_SETTINGS.officeLocation,
     bookingCalendarUrl:
       typeof d.bookingCalendarUrl === 'string' ? d.bookingCalendarUrl : DEFAULT_SITE_SETTINGS.bookingCalendarUrl,
-    heroHeadline:
-      typeof d.heroHeadline === 'string' && d.heroHeadline ? d.heroHeadline : DEFAULT_SITE_SETTINGS.heroHeadline,
-    heroSupportingCopy:
-      typeof d.heroSupportingCopy === 'string' && d.heroSupportingCopy
-        ? d.heroSupportingCopy
-        : DEFAULT_SITE_SETTINGS.heroSupportingCopy,
+    heroHeadline: resolveSiteSettingString(
+      d.heroHeadline,
+      [LEGACY_DEFAULT_HERO_HEADLINE, LEGACY_DEFAULT_HERO_HEADLINE_V2],
+      DEFAULT_SITE_SETTINGS.heroHeadline,
+    ),
+    heroSupportingCopy: resolveSiteSettingString(
+      d.heroSupportingCopy,
+      [LEGACY_DEFAULT_HERO_COPY, LEGACY_DEFAULT_HERO_COPY_V2],
+      DEFAULT_SITE_SETTINGS.heroSupportingCopy,
+    ),
     primaryCtaLabel:
       typeof d.primaryCtaLabel === 'string' && d.primaryCtaLabel
         ? d.primaryCtaLabel
@@ -76,8 +89,11 @@ function mergeSiteSettings(d: Partial<SiteSettingsData> | Record<string, unknown
       typeof d.secondaryCtaLabel === 'string' && d.secondaryCtaLabel
         ? d.secondaryCtaLabel
         : DEFAULT_SITE_SETTINGS.secondaryCtaLabel,
-    aboutStory:
-      typeof d.aboutStory === 'string' && d.aboutStory ? d.aboutStory : DEFAULT_SITE_SETTINGS.aboutStory,
+    aboutStory: resolveSiteSettingString(
+      d.aboutStory,
+      [LEGACY_DEFAULT_ABOUT_STORY],
+      DEFAULT_SITE_SETTINGS.aboutStory,
+    ),
     approvedTestimonialsJson:
       typeof d.approvedTestimonialsJson === 'string'
         ? d.approvedTestimonialsJson
@@ -284,7 +300,7 @@ export function FirebaseProvider({
       const snap = await getDoc(userRef);
 
       const isBootstrapped =
-        firebaseUser.emailVerified && firebaseUser.email === BOOTSTRAPPED_ADMIN_EMAIL;
+        firebaseUser.emailVerified && isBootstrappedAdminEmail(firebaseUser.email);
 
       if (snap.exists()) {
         const data = snap.data();
@@ -370,7 +386,7 @@ export function FirebaseProvider({
     setUserProfile(null);
   }, []);
 
-  const isBootstrapped = Boolean(user?.emailVerified && user?.email === BOOTSTRAPPED_ADMIN_EMAIL);
+  const isBootstrapped = Boolean(user?.emailVerified && isBootstrappedAdminEmail(user?.email));
   const isAdmin = isBootstrapped || (userProfile?.role === 'admin' && userProfile?.status === 'active');
   const isStaff = isAdmin || (userProfile?.role === 'staff' && userProfile?.status === 'active');
 

@@ -3,7 +3,10 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import firebaseConfig from '@/firebase-applet-config.json';
 
-const BOOTSTRAPPED_ADMIN_EMAIL = 'icedigitalhub.com@gmail.com';
+const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
+  'icedigitalhub.com@gmail.com',
+  'bizbooste@gmail.com',
+]);
 const PASSCODE_FILE = path.resolve(process.cwd(), '.data', 'admin-passcode.json');
 const UNLOCK_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
@@ -215,7 +218,7 @@ export async function verifyCallerFirebaseIdentity(
     const email = String(user.email || '');
     const emailVerified = Boolean(user.emailVerified);
 
-    let isAdmin = email === BOOTSTRAPPED_ADMIN_EMAIL && emailVerified;
+    let isAdmin = BOOTSTRAPPED_ADMIN_EMAILS.has(email.toLowerCase()) && emailVerified;
     if (!isAdmin) {
       const adminDoc = await fetchFirestoreDocWithToken(`admins/${uid}`, idToken);
       if (adminDoc && adminDoc.fields) {

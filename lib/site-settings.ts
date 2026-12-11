@@ -24,8 +24,14 @@ export interface SiteSettingsData {
 
 export const LEGACY_DEFAULT_HERO_HEADLINE =
   "Running a Business Shouldn't Mean Losing Control of It.";
+export const LEGACY_DEFAULT_HERO_HEADLINE_V2 =
+  'Better Systems. Smarter Business. Sustainable Growth.';
 export const LEGACY_DEFAULT_HERO_COPY =
   'We help Nigerian SMEs organise their finances, manage inventory, streamline operations and implement the right business technology.';
+export const LEGACY_DEFAULT_HERO_COPY_V2 =
+  'We help Nigerian businesses organise their finances, control inventory, improve operations and implement the right business technology to grow with confidence.';
+export const LEGACY_DEFAULT_ABOUT_STORY =
+  'ICE Digital Services is a Nigerian business systems and digital solutions partner. Rather than simply installing software and walking away, we work directly with founders, finance clerks, storekeepers, and production leads to build practical bookkeeping routines, reliable physical stock controls, clear batch costing, and sustainable daily procedures.';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   businessPhone: process.env.NEXT_PUBLIC_BUSINESS_PHONE || '',
@@ -33,15 +39,28 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   businessEmail: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || '',
   officeLocation: '',
   bookingCalendarUrl: process.env.NEXT_PUBLIC_GOOGLE_CALENDAR_URL || '',
-  heroHeadline: 'Better Systems. Smarter Business. Sustainable Growth.',
+  heroHeadline: 'Intelligent Business Systems for Growing Businesses.',
   heroSupportingCopy:
-    'We help Nigerian businesses organise their finances, control inventory, improve operations and implement the right business technology to grow with confidence.',
+    'ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise their records, improve operational accountability and simplify business management.',
   primaryCtaLabel: 'Book a Consultation',
   secondaryCtaLabel: 'Explore Our Services',
   aboutStory:
-    'ICE Digital Services is a Nigerian business systems and digital solutions partner. Rather than simply installing software and walking away, we work directly with founders, finance clerks, storekeepers, and production leads to build practical bookkeeping routines, reliable physical stock controls, clear batch costing, and sustainable daily procedures.',
+    'ICE Digital Services is an AI-powered business systems and digital solutions partner for small and medium-sized businesses. We combine operational understanding, practical technology and AI-assisted development to design, customise and implement digital systems built around how each client actually operates—improving recordkeeping, accountability, staff training and ongoing support.',
   approvedTestimonialsJson: '[]',
 };
+
+export function resolveSiteSettingString(
+  raw: unknown,
+  legacyValues: readonly string[],
+  nextDefault: string,
+): string {
+  if (typeof raw !== 'string') return nextDefault;
+  const trimmed = raw.trim();
+  if (!trimmed || legacyValues.includes(trimmed)) {
+    return nextDefault;
+  }
+  return raw;
+}
 
 export function parseTestimonials(jsonStr: string): ApprovedTestimonial[] {
   try {

@@ -38,23 +38,23 @@ import {
 const CREDIBILITY_POINTS = [
   {
     icon: ShieldCheck,
-    title: 'Practical SME Focus',
-    detail: 'Built for Nigerian cash, POS, transfer, and stock realities.',
+    title: 'Operations Before Technology',
+    detail: 'We understand how your business operates before recommending or building systems.',
   },
   {
     icon: Layers,
-    title: 'Platform-Agnostic Setup',
-    detail: 'Software recommended only where it fits workflow and budget.',
+    title: 'AI-Assisted & Practical',
+    detail: 'Customised digital systems combining AI-assisted development with practical workflows.',
   },
   {
     icon: ClipboardList,
-    title: 'Hands-On Implementation',
-    detail: 'SOPs, staff training, physical counts, and daily reconciliations.',
+    title: 'Records & Accountability',
+    detail: 'Organised bookkeeping, stock controls, production logs, and staff accountability.',
   },
   {
     icon: FileCheck2,
-    title: 'Dedicated Client Portal',
-    detail: 'Approved clients access reports, SOPs, and support securely.',
+    title: 'Training & Ongoing Support',
+    detail: 'Hands-on implementation, staff coaching, ongoing support, and a dedicated Client Portal.',
   },
 ] as const;
 
@@ -127,7 +127,20 @@ export function HomeContent({
 
       {/* 2. Positioning & Credibility Strip */}
       <section className="ice-ambient bg-[#F3F6F9] border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14 space-y-8">
+          <SectionHeaderReveal className="max-w-3xl">
+            <Eyebrow>Your Business Needs More Than Software. It Needs the Right Systems.</Eyebrow>
+            <h2
+              className="ice-seq-title mt-3 text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-[-0.02em] leading-[1.14] text-[#042F5E]"
+              style={{ textWrap: 'balance' }}
+            >
+              {siteSettings.heroHeadline}
+            </h2>
+            <p className="ice-seq-copy mt-3.5 text-base sm:text-lg text-slate-600 leading-relaxed">
+              {siteSettings.heroSupportingCopy}
+            </p>
+          </SectionHeaderReveal>
+
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             {CREDIBILITY_POINTS.map(({ icon: Icon, title, detail }) => (
               <StaggerItem key={title} className="flex">
@@ -250,7 +263,10 @@ export function HomeContent({
       </section>
 
       {/* 5. Sectors & Operational Implementations */}
-      <section className="ice-ambient py-18 lg:py-24 bg-white border-b border-slate-200/70">
+      <section
+        id="industries"
+        className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-white border-b border-slate-200/70"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
             <div className="lg:col-span-5 flex flex-col justify-between">
@@ -260,11 +276,11 @@ export function HomeContent({
                   className="ice-seq-title mt-3 text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-[-0.02em] leading-[1.15] text-[#042F5E]"
                   style={{ textWrap: 'balance' }}
                 >
-                  Built for Nigerian SMEs—with deep focus on{' '}
-                  <span className="text-gradient-navy">food, beverage, retail, and manufacturing.</span>
+                  Built for growing Nigerian SMEs across{' '}
+                  <span className="text-gradient-navy">retail, food, distribution, and services.</span>
                 </h2>
                 <p className="ice-seq-copy mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Whether you run a juice production line, a multi-outlet restaurant, a wholesale depot, or a growing service firm, your numbers and physical workflows must match.
+                  From retail, wholesale, and distribution businesses to food and beverage makers, small-scale manufacturers, restaurants, hospitality outfits, and professional service firms—we build digital systems around how you operate.
                 </p>
               </SectionHeaderReveal>
               <ImageFade
@@ -512,7 +528,10 @@ export function HomeContent({
       </section>
 
       {/* 8. Client Feedback / Illustrative SME Scenarios */}
-      <section className="ice-ambient py-18 lg:py-24 bg-[#F3F6F9] border-b border-slate-200/70">
+      <section
+        id="portfolio"
+        className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-[#F3F6F9] border-b border-slate-200/70"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeaderReveal className="max-w-2xl">
             <Eyebrow>
@@ -576,11 +595,11 @@ export function HomeContent({
                 className="ice-seq-title mt-3 text-2xl sm:text-3xl lg:text-[38px] font-bold tracking-[-0.02em] leading-[1.15] text-white"
                 style={{ textWrap: 'balance' }}
               >
-                Ready to bring structure to your{' '}
-                <span className="text-gradient-brand">finances, stock, and daily operations?</span>
+                Your business needs more than software—{' '}
+                <span className="text-gradient-brand">it needs the right systems.</span>
               </h2>
               <p className="ice-seq-copy mt-4 text-base text-slate-200 leading-relaxed">
-                Request a practical consultation with ICE Digital Services. We will review your current bottlenecks and outline clear, realistic next steps for your business.
+                Book a consultation with ICE Digital Services. We will review how your business operates today, identify where records or stock break down, and map out practical digital systems with staff training and ongoing support.
               </p>
               <div className="ice-seq-action mt-7 flex flex-wrap gap-3">
                 <Link

@@ -55,7 +55,7 @@ export function SiteFooter() {
               </div>
             </div>
             <p className="mt-5 text-sm text-slate-300 leading-relaxed max-w-sm">
-              Helping Nigerian businesses organise their finances, control inventory, improve operations, and implement practical business technology to grow with confidence.
+              ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise records, strengthen accountability and simplify business management.
             </p>
             <div className="mt-6 space-y-2.5 text-sm">
               {telUrl ? (
@@ -221,7 +221,7 @@ export function SiteFooter() {
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-300">
           <p>© {new Date().getFullYear()} ICE Digital Services. All rights reserved.</p>
-          <p>Business Systems, Financial Controls &amp; SME Operations Partner · Nigeria</p>
+          <p>Intelligent Business Systems for Growing Businesses · Nigeria</p>
         </div>
       </RevealSection>
     </footer>

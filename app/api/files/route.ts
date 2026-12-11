@@ -17,7 +17,10 @@ const ALLOWED_MIME_EXTENSIONS: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
 };
 
-const BOOTSTRAPPED_ADMIN_EMAIL = 'icedigitalhub.com@gmail.com';
+const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
+  'icedigitalhub.com@gmail.com',
+  'bizbooste@gmail.com',
+]);
 
 interface VerifiedUser {
   uid: string;
@@ -60,7 +63,7 @@ async function fetchFirestoreDoc(docPath: string, idToken: string) {
 }
 
 async function isUserStaffOrAdmin(user: VerifiedUser, idToken: string): Promise<boolean> {
-  if (user.email === BOOTSTRAPPED_ADMIN_EMAIL && user.emailVerified) {
+  if (BOOTSTRAPPED_ADMIN_EMAILS.has(user.email.toLowerCase()) && user.emailVerified) {
     return true;
   }
   const adminDoc = await fetchFirestoreDoc(`admins/${user.uid}`, idToken);

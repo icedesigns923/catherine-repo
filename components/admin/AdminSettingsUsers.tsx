@@ -375,7 +375,9 @@ export function AdminSettingsUsers({
       <div className="rounded-xl border border-slate-200 bg-[#F3F6F9] p-6 space-y-4">
         <h3 className="text-base font-bold text-[#042F5E]">Homepage Copy & About Story</h3>
         <div>
-          <label className="block text-xs font-semibold text-[#042F5E] mb-1">Hero Headline</label>
+          <label className="block text-xs font-semibold text-[#042F5E] mb-1">
+            Homepage Positioning Headline
+          </label>
           <input
             maxLength={200}
             value={form.heroHeadline}
@@ -384,7 +386,9 @@ export function AdminSettingsUsers({
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-[#042F5E] mb-1">Hero Supporting Copy</label>
+          <label className="block text-xs font-semibold text-[#042F5E] mb-1">
+            Homepage Supporting Message
+          </label>
           <textarea
             rows={2}
             maxLength={500}

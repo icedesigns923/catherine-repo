@@ -103,24 +103,24 @@ export const SME_PROBLEMS = [
 
 export const WHO_WE_HELP = [
   {
-    sector: 'Food & Beverage Producers',
-    examples: 'Juice producers, bottled drinks, bakeries, snack & packaged food manufacturers',
+    sector: 'Food, Beverage & Small-Scale Manufacturing',
+    examples: 'Juice producers, bakeries, packaged food makers, light manufacturing units',
     focus: 'Raw material tracking, recipe bills of materials, batch yield logs, wastage controls, and unit production costing.',
   },
   {
-    sector: 'Restaurants, Cafés & Hospitality',
-    examples: 'Quick-service restaurants, dining outlets, central kitchens, catering operators',
+    sector: 'Restaurants & Hospitality Businesses',
+    examples: 'Quick-service restaurants, cafés, dining outlets, central kitchens, catering',
     focus: 'POS-to-bank reconciliation, daily kitchen stock counts, portion costing, and supplier payable tracking.',
   },
   {
-    sector: 'Retailers, Wholesalers & Distributors',
+    sector: 'Retail, Wholesale & Distribution Businesses',
     examples: 'Supermarkets, beverage distributors, FMCG wholesalers, multi-branch shops',
     focus: 'SKU master setup, reorder alerts, goods-received notes, cycle counting, and customer credit control.',
   },
   {
-    sector: 'Growing Service Businesses',
-    examples: 'Clinics, logistics firms, salons, agencies, trade & technical workshops',
-    focus: 'Clean invoicing, expense approval routines, monthly profit reporting, and structured team accountability.',
+    sector: 'Professional Services & Growing SMEs',
+    examples: 'Clinics, logistics firms, agencies, workshops, and expanding service businesses',
+    focus: 'Clean invoicing, expense approval routines, monthly profit reporting, and customised digital workflows.',
   },
 ];
 

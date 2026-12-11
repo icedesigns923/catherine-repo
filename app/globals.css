@@ -14,6 +14,12 @@
 }
 
 @layer base {
+  :root {
+    --font-plus-jakarta: 'Plus Jakarta Sans';
+    --font-dm-sans: 'DM Sans';
+    --font-ibm-plex-mono: 'IBM Plex Mono';
+  }
+
   html {
     scroll-behavior: smooth;
   }

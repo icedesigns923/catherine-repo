@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChartNoAxesCombined, Users, Workflow } from 'lucide-react';
 import { PROCESS_STEPS } from '@/lib/content';
 import { getPublishedServices } from '@/lib/public-firestore';
 import { SafeImage } from '@/components/SafeImage';
@@ -72,7 +72,10 @@ export default async function ServicesOverviewPage() {
           ) : (
             services.map((service, idx) => (
               <RevealSection key={service.id || service.slug} fast>
-                <div className="group glass-panel glass-interactive rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                <div
+                  id={service.slug}
+                  className="group scroll-mt-24 glass-panel glass-interactive rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch"
+                >
                   <ImageFade
                     priority={idx === 0}
                     fast
@@ -144,6 +147,118 @@ export default async function ServicesOverviewPage() {
               </RevealSection>
             ))
           )}
+        </div>
+      </section>
+
+      <section className="ice-ambient py-14 lg:py-16 bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeaderReveal className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-[0.16em] text-[#0CA42D] uppercase">
+              Specialised Digital Systems
+            </p>
+            <h2 className="ice-seq-title mt-2 text-2xl sm:text-3xl font-bold text-[#042F5E]">
+              Sales, reporting, and custom automation capabilities
+            </h2>
+            <p className="ice-seq-copy mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
+              Alongside our core bookkeeping, inventory, and production engagements, we design customised digital systems around your customer sales cycle, reporting cadence, and internal workflows.
+            </p>
+          </SectionHeaderReveal>
+
+          <StaggerGrid fast className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <StaggerItem className="flex">
+              <div
+                id="sales-customer-management"
+                className="scroll-mt-24 w-full glass-panel glass-interactive rounded-2xl p-7 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-11 h-11 rounded-xl bg-[#0CA42D]/10 text-[#0CA42D] flex items-center justify-center">
+                    <Users className="w-5 h-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[#042F5E]">
+                    Sales &amp; Customer Management
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Structure customer records, credit limits, invoicing, receivables ageing, and order-to-cash accountability across counter, field, and wholesale channels.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100">
+                  <Link
+                    prefetch={false}
+                    href="/consultation?service=Sales+%26+Customer+Management"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0CA42D] hover:underline"
+                  >
+                    <span>Discuss Sales &amp; Customer Systems</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem className="flex">
+              <div
+                id="business-intelligence-reporting"
+                className="scroll-mt-24 w-full glass-panel glass-interactive rounded-2xl p-7 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-11 h-11 rounded-xl bg-[#0CA42D]/10 text-[#0CA42D] flex items-center justify-center">
+                    <ChartNoAxesCombined className="w-5 h-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[#042F5E]">
+                    Business Intelligence &amp; Reporting
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Turn scattered spreadsheets and daily POS logs into clear weekly scorecards, margin trackers, cash-flow summaries, and executive dashboards.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100">
+                  <Link
+                    prefetch={false}
+                    href="/consultation?service=Business+Intelligence+%26+Reporting"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0CA42D] hover:underline"
+                  >
+                    <span>Explore Reporting Solutions</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </StaggerItem>
+
+            <StaggerItem className="flex">
+              <div
+                id="custom-applications-automation"
+                className="scroll-mt-24 w-full glass-panel glass-interactive rounded-2xl p-7 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="w-11 h-11 rounded-xl bg-[#0CA42D]/10 text-[#0CA42D] flex items-center justify-center">
+                    <Workflow className="w-5 h-5" />
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-[#042F5E]">
+                    Custom Applications &amp; Business Automation
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Use practical technology and AI-assisted development to build customised internal tools, approval workflows, and software setups tailored to your operations.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <Link
+                    prefetch={false}
+                    href="/services/business-software-implementation"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#042F5E] hover:text-[#0CA42D]"
+                  >
+                    <span>Software Setup Details</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <Link
+                    prefetch={false}
+                    href="/consultation?service=Custom+Applications+%26+Business+Automation"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0CA42D] hover:underline"
+                  >
+                    <span>Consult Our Team</span>
+                  </Link>
+                </div>
+              </div>
+            </StaggerItem>
+          </StaggerGrid>
         </div>
       </section>
 

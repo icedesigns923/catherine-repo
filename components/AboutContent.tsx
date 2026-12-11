@@ -32,12 +32,16 @@ export function AboutContent() {
                 className="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]"
                 style={{ textWrap: 'balance' }}
               >
-                A business systems partner built for how Nigerian SMEs actually work.
+                Intelligent business systems built for how Nigerian SMEs actually operate.
               </h1>
             </HeroFade>
             <HeroFade delayStep={1}>
               <p className="mt-4 text-base sm:text-lg text-slate-200 leading-relaxed">
                 {siteSettings.aboutStory}
+              </p>
+              <p className="mt-4 inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#5BE07F]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34D663]" aria-hidden="true" />
+                <span>Your Business Needs More Than Software. It Needs the Right Systems.</span>
               </p>
             </HeroFade>
           </div>
@@ -65,11 +69,11 @@ export function AboutContent() {
                 <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0CA42D]">
                   <Layers className="w-5 h-5" />
                 </div>
-                <span className="font-mono text-xs font-semibold text-[#0CA42D]">01 · SYSTEMS</span>
+                <span className="font-mono text-xs font-semibold text-[#0CA42D]">01 · OPERATIONS</span>
               </div>
-              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Practical Structure First</h2>
+              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Operations Before Technology</h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Software cannot fix broken habits. We establish clean charts of accounts, SKU masters, batch recipes, and approval boundaries before recommending tools.
+                We start by understanding how your sales, cash, inventory, and production actually flow—designing clean recordkeeping and approval controls before recommending or building any tool.
               </p>
             </div>
           </StaggerItem>
@@ -80,11 +84,11 @@ export function AboutContent() {
                 <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0CA42D]">
                   <GraduationCap className="w-5 h-5" />
                 </div>
-                <span className="font-mono text-xs font-semibold text-[#0CA42D]">02 · SUPPORT</span>
+                <span className="font-mono text-xs font-semibold text-[#0CA42D]">02 · SYSTEMS &amp; SUPPORT</span>
               </div>
-              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Hands-On Team Coaching</h2>
+              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Customised Tech &amp; Staff Training</h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                We train cashiers, storekeepers, production leads, and accounts clerks on their exact daily checklists—and remain accessible as questions arise.
+                Combining practical business tools and AI-assisted development, we customise digital systems around your workflows, train every team role, and provide ongoing support.
               </p>
             </div>
           </StaggerItem>
@@ -95,11 +99,11 @@ export function AboutContent() {
                 <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-[#0CA42D]">
                   <TrendingUp className="w-5 h-5" />
                 </div>
-                <span className="font-mono text-xs font-semibold text-[#0CA42D]">03 · GROWTH</span>
+                <span className="font-mono text-xs font-semibold text-[#0CA42D]">03 · ACCOUNTABILITY</span>
               </div>
-              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Control That Scales</h2>
+              <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Clarity That Simplifies Growth</h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                With reliable margins, physical stock accuracy, and clear delegation, business owners gain the visibility needed to expand safely.
+                When records stay organised and staff routines hold steady, business owners gain dependable numbers, stronger operational accountability, and room to grow sustainably.
               </p>
             </div>
           </StaggerItem>
@@ -113,19 +117,19 @@ export function AboutContent() {
             <ul className="mt-5 space-y-3 text-sm text-slate-700">
               <li className="flex items-start gap-2.5">
                 <Check className="w-4 h-4 text-[#0CA42D] shrink-0 mt-0.5" />
-                <span>Recommend only software and processes that fit the client’s real transaction volume and team capacity.</span>
+                <span>Understand how each business operates before recommending software or designing digital systems.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Check className="w-4 h-4 text-[#0CA42D] shrink-0 mt-0.5" />
-                <span>Keep financial figures, physical stock counts, and production yields connected—never isolated in silos.</span>
+                <span>Use AI-assisted development and practical technology to customise solutions around real client workflows, transaction volume, and budget.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Check className="w-4 h-4 text-[#0CA42D] shrink-0 mt-0.5" />
-                <span>Provide honest reporting without inflated promises or guaranteed revenue claims.</span>
+                <span>Keep financial records, physical stock counts, and operational accountability connected rather than trapped in disconnected tools.</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Check className="w-4 h-4 text-[#0CA42D] shrink-0 mt-0.5" />
-                <span>Protect every client’s financial and operational documents with strict confidentiality.</span>
+                <span>Support implementation with practical staff training, ongoing reviews, and strict protection of every client’s records.</span>
               </li>
             </ul>
           </RevealSection>

@@ -7,7 +7,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: 'About ICE Digital Services',
   description:
-    'Learn how ICE Digital Services partners with Nigerian SMEs to organise finances, inventory, production controls, and business software.',
+    'Learn how ICE Digital Services combines operational understanding, practical technology, and AI-assisted development to deliver customised digital systems, training, and ongoing support for SMEs.',
   alternates: { canonical: '/about' },
 };
 

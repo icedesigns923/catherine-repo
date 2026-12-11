@@ -1,7 +1,7 @@
 # Security Specification — ICE Digital Services
 
 ## 1. Data Invariants
-1. **Identity & Privilege Isolation**: Public registration or profile creation under `/users/{uid}` may ONLY create `role: "client"` with `status: "active"`. Only the verified bootstrapped Super Admin (`icedigitalhub.com@gmail.com` with `email_verified == true`) or an existing admin listed in `/admins/{uid}` may assign `staff` or `admin` roles or modify `/admins/{uid}`.
+1. **Identity & Privilege Isolation**: Public registration or profile creation under `/users/{uid}` may ONLY create `role: "client"` with `status: "active"`. Only the verified bootstrapped Super Admins (`icedigitalhub.com@gmail.com`, `bizbooste@gmail.com` with `email_verified == true`) or an existing admin listed in `/admins/{uid}` may assign `staff` or `admin` roles or modify `/admins/{uid}`.
 2. **Client Data Isolation**: Every document in `/clients`, `/client_documents`, `/appointments`, and `/support_requests` binds strictly to `userId` / `clientUserId`. Client A can never read, list, update, or delete Client B's records or documents, and `internal_only` documents are never readable by clients.
 3. **Public Lead Capture Integrity**: Public visitors may only `create` documents in `/enquiries` with `status == "new"`, `assignedTo == ""`, `internalNotes == ""`, `consentGiven == true`, and server-enforced `createdAt == request.time`. Public visitors can never `get`, `list`, `update`, or `delete` enquiries.
 4. **Published Content Boundary**: Only `status == "published"` documents in `/posts`, `/services`, and `/software_listings` are publicly readable. Drafts and archived entries are strictly restricted to verified staff/admin accounts.

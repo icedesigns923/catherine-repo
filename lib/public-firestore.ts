@@ -10,6 +10,15 @@ import {
   SoftwareSeed,
 } from '@/lib/content';
 import { ServiceSlug } from '@/lib/routes';
+import {
+  DEFAULT_SITE_SETTINGS,
+  LEGACY_DEFAULT_ABOUT_STORY,
+  LEGACY_DEFAULT_HERO_COPY,
+  LEGACY_DEFAULT_HERO_COPY_V2,
+  LEGACY_DEFAULT_HERO_HEADLINE,
+  LEGACY_DEFAULT_HERO_HEADLINE_V2,
+  resolveSiteSettingString,
+} from '@/lib/site-settings';
 
 const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents`;
 
@@ -118,11 +127,23 @@ async function checkSiteSettingsDoc(): Promise<{ exists: boolean; data: Partial<
         businessEmail: readString(f, 'businessEmail'),
         officeLocation: readString(f, 'officeLocation'),
         bookingCalendarUrl: readString(f, 'bookingCalendarUrl'),
-        heroHeadline: readString(f, 'heroHeadline'),
-        heroSupportingCopy: readString(f, 'heroSupportingCopy'),
+        heroHeadline: resolveSiteSettingString(
+          readString(f, 'heroHeadline'),
+          [LEGACY_DEFAULT_HERO_HEADLINE, LEGACY_DEFAULT_HERO_HEADLINE_V2],
+          DEFAULT_SITE_SETTINGS.heroHeadline,
+        ),
+        heroSupportingCopy: resolveSiteSettingString(
+          readString(f, 'heroSupportingCopy'),
+          [LEGACY_DEFAULT_HERO_COPY, LEGACY_DEFAULT_HERO_COPY_V2],
+          DEFAULT_SITE_SETTINGS.heroSupportingCopy,
+        ),
         primaryCtaLabel: readString(f, 'primaryCtaLabel'),
         secondaryCtaLabel: readString(f, 'secondaryCtaLabel'),
-        aboutStory: readString(f, 'aboutStory'),
+        aboutStory: resolveSiteSettingString(
+          readString(f, 'aboutStory'),
+          [LEGACY_DEFAULT_ABOUT_STORY],
+          DEFAULT_SITE_SETTINGS.aboutStory,
+        ),
         approvedTestimonialsJson: readString(f, 'approvedTestimonialsJson', '[]'),
       },
     };

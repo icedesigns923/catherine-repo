@@ -13,7 +13,17 @@ export const auth = getAuth(app);
 export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = 'icedigitalhub.com@gmail.com';
+export const BOOTSTRAPPED_ADMIN_EMAILS = [
+  'icedigitalhub.com@gmail.com',
+  'bizbooste@gmail.com',
+] as const;
+
+export const BOOTSTRAPPED_ADMIN_EMAIL = BOOTSTRAPPED_ADMIN_EMAILS[0];
+
+export function isBootstrappedAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return (BOOTSTRAPPED_ADMIN_EMAILS as readonly string[]).includes(email.toLowerCase());
+}
 
 let connectionTested = false;
 

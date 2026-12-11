@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, DM_Sans, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { FirebaseProvider } from '@/components/FirebaseProvider';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -11,50 +10,29 @@ import { getPublicBootstrapData } from '@/lib/public-firestore';
 
 export const dynamic = 'force-dynamic';
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-ibm-plex-mono',
-  display: 'swap',
-});
-
 const appBaseUrl = process.env.APP_URL || 'http://localhost:3000';
 
 export const metadata: Metadata = {
   metadataBase: new URL(appBaseUrl),
   title: {
-    default: 'ICE Digital Services | Business Systems & SME Operations Partner',
+    default: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
     template: '%s | ICE Digital Services',
   },
   description:
-    'We help Nigerian SMEs organise their finances, manage inventory, improve operations, and implement suitable business technology.',
+    'ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise records, improve accountability and simplify business management.',
   openGraph: {
-    title: 'ICE Digital Services | Business Systems & SME Operations Partner',
+    title: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
     description:
-      'Helping Nigerian SMEs organise finances, control stock, manage production costs, and implement practical business software.',
+      'Your Business Needs More Than Software. It Needs the Right Systems. Customised digital systems, financial controls, inventory operations, and ongoing SME support.',
     type: 'website',
     siteName: 'ICE Digital Services',
     images: [{ url: '/images/ice-logo.png', width: 1254, height: 1254, alt: 'ICE Digital Services' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ICE Digital Services | Business Systems & SME Operations Partner',
+    title: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
     description:
-      'Helping Nigerian SMEs organise finances, control stock, manage production costs, and implement practical business software.',
+      'Your Business Needs More Than Software. It Needs the Right Systems. Customised digital systems, financial controls, inventory operations, and ongoing SME support.',
     images: ['/images/ice-logo.png'],
   },
 };
@@ -67,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     '@type': 'Organization',
     name: 'ICE Digital Services',
     description:
-      'Business systems, bookkeeping, inventory management, production costing, software implementation, and SME operational controls partner in Nigeria.',
+      'AI-powered business systems and digital solutions partner helping growing SMEs in Nigeria design, implement, and manage customised digital systems for bookkeeping, inventory, production controls, and operations.',
     url: appBaseUrl,
     logo: `${appBaseUrl}/images/ice-logo.png`,
     slogan: 'SYSTEMS | SUPPORT | GROWTH',
@@ -75,10 +53,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   };
 
   return (
-    <html
-      lang="en"
-      className={`${plusJakarta.variable} ${dmSans.variable} ${ibmPlexMono.variable}`}
-    >
+    <html lang="en">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+        />
+      </head>
       <body suppressHydrationWarning className="min-h-screen flex flex-col bg-white text-[#042F5E]">
         <script
           type="application/ld+json"

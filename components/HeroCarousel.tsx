@@ -62,11 +62,11 @@ export const HERO_SLIDES: readonly HeroSlide[] = [
     headline: 'The Right Technology. The Right Support. Better Growth.',
     headlineAccent: 'Better Growth.',
     description:
-      'We help businesses choose, implement and use the right software, with practical training and ongoing support.',
-    serviceLabels: ['Business Software', 'Implementation', 'Staff Training'],
+      'We help businesses choose, implement and use the right digital systems, with practical training and ongoing support.',
+    serviceLabels: ['Digital Systems', 'Implementation', 'Staff Training'],
     imageSrc: '/images/hero_slide_technology_1796841978824.jpg',
     imageAlt:
-      'Nigerian business technology consultant guiding SME managers through software implementation and staff training',
+      'African entrepreneurs and business professionals collaborating around a laptop in a modern office',
   },
 ];
 
@@ -252,7 +252,7 @@ export function HeroCarousel() {
                     alt={slide.imageAlt}
                     fill
                     priority={idx === 0}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    loading="eager"
                     sizes="100vw"
                     className="object-cover object-center sm:object-[62%_center]"
                   />
@@ -296,10 +296,6 @@ export function HeroCarousel() {
               <span className="absolute inset-0 rounded-full bg-[#34D663] opacity-75 motion-safe:animate-ping" />
               <span className="relative w-2 h-2 rounded-full bg-[#34D663]" />
             </span>
-            <span className="font-mono tabular-nums text-white/90">{activeSlide.number}</span>
-            <span className="text-white/30" aria-hidden="true">
-              /
-            </span>
             <span>{activeSlide.pillar}</span>
           </div>
 
@@ -331,22 +327,6 @@ export function HeroCarousel() {
           >
             <Link
               prefetch={false}
-              href="/consultation"
-              onClick={() =>
-                trackConversionEvent(
-                  'consultation_cta',
-                  pathname || '/',
-                  `Hero Slide ${activeSlide.number}: Book a Consultation`,
-                )
-              }
-              className="btn-shine btn-glow btn-lift group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full bg-gradient-to-b from-[#10B534] to-[#0A9628] hover:from-[#0CA42D] hover:to-[#098924] text-white text-sm sm:text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
-            >
-              <span>Book a Consultation</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-
-            <Link
-              prefetch={false}
               href="/services"
               onClick={() =>
                 trackConversionEvent(
@@ -355,9 +335,25 @@ export function HeroCarousel() {
                   `Hero Slide ${activeSlide.number}: Explore Our Services`,
                 )
               }
-              className="glass-chip-dark btn-lift inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full hover:bg-white text-white hover:text-[#042F5E] text-sm sm:text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
+              className="btn-shine btn-glow btn-lift group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full bg-[#0CA42D] hover:bg-[#098924] text-white text-sm sm:text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
             >
               <span>Explore Our Services</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+
+            <Link
+              prefetch={false}
+              href="/consultation"
+              onClick={() =>
+                trackConversionEvent(
+                  'consultation_cta',
+                  pathname || '/',
+                  `Hero Slide ${activeSlide.number}: Book a Consultation`,
+                )
+              }
+              className="btn-lift inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-transparent border border-white/85 hover:bg-white text-white hover:text-[#042F5E] text-sm sm:text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
+            >
+              <span>Book a Consultation</span>
             </Link>
           </div>
 
@@ -390,11 +386,11 @@ export function HeroCarousel() {
           className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
         />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Three Clear Slide Indicators with Live 5s Progress Hairline */}
+          {/* Three Subtle Non-Numerical Short Progress Indicators */}
           <div
             role="tablist"
             aria-label="Choose a hero slide"
-            className="grid grid-cols-3 gap-2.5 sm:gap-5 flex-1 max-w-2xl"
+            className="grid grid-cols-3 gap-3 sm:gap-4 w-44 sm:w-56"
           >
             {HERO_SLIDES.map((slide, idx) => {
               const isActive = idx === activeIndex;
@@ -404,44 +400,31 @@ export function HeroCarousel() {
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  aria-label={`Slide ${idx + 1}: ${slide.pillar}`}
+                  aria-label={slide.pillar}
                   onClick={() => goToSlide(idx)}
-                  className="group text-left min-h-[44px] flex flex-col justify-center py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0CA42D] rounded cursor-pointer"
+                  className="group min-h-[44px] flex items-center py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0CA42D] rounded cursor-pointer"
                 >
-                  <div className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold">
-                    <span
-                      className={`font-mono tabular-nums transition-colors duration-200 ${
-                        isActive ? 'text-[#0CA42D]' : 'text-slate-400 group-hover:text-white'
-                      }`}
-                    >
-                      {slide.number}
-                    </span>
-                    <span
-                      className={`hidden sm:inline truncate transition-colors duration-200 ${
-                        isActive ? 'text-white' : 'text-slate-300/80 group-hover:text-white'
-                      }`}
-                    >
-                      {slide.shortLabel}
-                    </span>
-                  </div>
-
-                  {/* Progress Track */}
-                  <div className="mt-2 h-[3px] w-full rounded-full bg-white/15 overflow-hidden">
+                  {/* Short Progress Line */}
+                  <span
+                    className={`block h-[3.5px] w-full rounded-full overflow-hidden transition-colors duration-200 ${
+                      isActive
+                        ? 'bg-white/20'
+                        : 'bg-white/25 group-hover:bg-white/45'
+                    }`}
+                  >
                     {isActive ? (
                       prefersReducedMotion ? (
-                        <div className="h-full w-full bg-[#0CA42D]" />
+                        <span className="block h-full w-full rounded-full bg-[#0CA42D]" />
                       ) : (
-                        <div
+                        <span
                           key={`progress-${slide.id}-${slideRevision}`}
-                          className={`h-full w-full rounded-full bg-gradient-to-r from-[#0CA42D] to-[#5BE07F] shadow-[0_0_10px_rgba(52,214,99,0.85)] ${
+                          className={`block h-full w-full rounded-full bg-[#0CA42D] shadow-[0_0_8px_rgba(12,164,45,0.65)] ${
                             introReady ? 'ice-carousel-progress-bar' : 'scale-x-0'
                           } ${!isAutoRotationActive ? 'ice-carousel-paused' : ''}`}
                         />
                       )
-                    ) : (
-                      <div className="h-full w-0 bg-white/40 group-hover:w-full transition-all duration-300" />
-                    )}
-                  </div>
+                    ) : null}
+                  </span>
                 </button>
               );
             })}
