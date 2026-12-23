@@ -45,27 +45,27 @@ Never commit `.env` or secret keys to Git. Configure these in Vercel/Netlify or 
 - Security specification & Dirty Dozen test suite: `security_spec.md`, `firestore.rules.test.ts`
 - Validate rules with ESLint:
   ```bash
-  npx eslint firestore.rules
+  bunx eslint firestore.rules
   ```
 - Deploy updated rules to Firebase:
   ```bash
-  npx firebase deploy --only firestore:rules
+  bunx firebase-tools deploy --only firestore:rules
   ```
 
 ---
 
 ## 4. Build, Lint & Deployment (Vercel / Netlify)
-1. Install dependencies:
+1. Install dependencies (Bun is the package manager; `bun.lock` is the only lockfile):
    ```bash
-   npm install
+   bun install --frozen-lockfile
    ```
 2. Type-check, lint, and build for production:
    ```bash
-   npm run lint
-   npm run build
+   bun run lint
+   bun run build
    ```
 3. **Vercel**: Import repository, keep Next.js preset, configure environment variables above, attach custom domain with automatic HTTPS.
-4. **Netlify**: Connect repository with `@netlify/plugin-nextjs`, build command `npm run build`, configure environment variables, and enable HTTPS on custom domain.
+4. **Netlify**: Connect repository with `@netlify/plugin-nextjs`, build command `bun run build`, configure environment variables, and enable HTTPS on custom domain.
 5. **Backups & Monitoring**:
    - Enable scheduled Firestore exports in Google Cloud Console (`gcloud firestore export`) to a versioned Cloud Storage bucket for point-in-time recovery.
    - Connect Google Search Console and privacy-conscious analytics (`NEXT_PUBLIC_GA_MEASUREMENT_ID`), and monitor server logs for 4xx/5xx spikes.
