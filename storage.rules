@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// Phase 2: client documents and media live in Firebase Storage.
+// Deploy these rules (Firebase console > Storage > Rules, or
+// `firebase deploy --only storage`) before relying on uploads/downloads.
+// Storage must also be enabled for the project in the Firebase console.
+//
+// Staff/admin identification mirrors firestore.rules: the two bootstrapped
+// admin emails, an admins/{uid} marker document, or an active
+// users/{uid} document with role 'staff'. The cross-service lookups below
+// name this project's Firestore database explicitly; if the database id in
+// firebase-applet-config.json ever changes, update it here too.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email in ['icedigitalhub.com@gmail.com', 'bizbooste@gmail.com'];
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        firestore.exists(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        firestore.exists(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/users/$(request.auth.uid)) &&
+        firestore.get(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/users/$(request.auth.uid)).data.role == 'staff' &&
+        firestore.get(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/users/$(request.auth.uid)).data.status == 'active'
+      );
+    }
+
+    // Same allowlist and 5 MB limit the old /api/files route enforced.
+    // firestore.rules validation and lib/storage-files.ts use the same cap.
+    function isValidUpload() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'application/pdf',
+          'image/png',
+          'image/jpeg',
+          'image/webp',
+          'text/csv',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        ];
+    }
+
+    // A client may download only from their own folder, and only when the
+    // matching Firestore document is marked client_visible. Internal-only
+    // documents stay staff-only even though they sit in the same folder.
+    function isClientVisibleDocument(clientUserId, docId) {
+      return isVerifiedUser()
+        && request.auth.uid == clientUserId
+        && firestore.exists(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/client_documents/$(docId))
+        && firestore.get(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/client_documents/$(docId)).data.clientUserId == request.auth.uid
+        && firestore.get(/databases/ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7/documents/client_documents/$(docId)).data.visibility == 'client_visible';
+    }
+
+    // Default deny: nothing outside the two prefixes below is reachable.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    match /client-documents/{clientUserId}/{docId}/{fileName} {
+      allow get: if isStaff() || isClientVisibleDocument(clientUserId, docId);
+      allow list: if isStaff();
+      allow create, update: if isStaff() && isValidUpload();
+      allow delete: if isStaff();
+    }
+
+    match /media/{mediaId}/{fileName} {
+      allow get, list: if isStaff();
+      allow create, update: if isStaff() && isValidUpload();
+      allow delete: if isStaff();
+    }
+  }
+}

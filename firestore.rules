@@ -165,10 +165,10 @@ service cloud.firestore {
         && data.keys().hasOnly(['title', 'storagePath', 'downloadUrl', 'altText', 'mimeType', 'sizeBytes', 'uploadedBy', 'createdAt'])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500
-        && data.downloadUrl is string && data.downloadUrl.size() >= 1 && data.downloadUrl.size() <= 1000
+        && data.downloadUrl is string && data.downloadUrl.size() <= 1000
         && data.altText is string && data.altText.size() <= 240
         && data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 100
-        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 10485760
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 5242880
         && isValidId(data.uploadedBy)
         && data.createdAt is timestamp;
     }
@@ -219,7 +219,7 @@ service cloud.firestore {
         && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
         && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
         && data.mimeType is string && data.mimeType.size() >= 3 && data.mimeType.size() <= 100
-        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 10485760
+        && data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 5242880
         && data.storagePath is string && data.storagePath.size() >= 1 && data.storagePath.size() <= 500
         && data.downloadUrl is string && data.downloadUrl.size() <= 1000
         && data.visibility in ['client_visible', 'internal_only']
@@ -281,6 +281,16 @@ service cloud.firestore {
         && data.pagePath is string && data.pagePath.size() >= 1 && data.pagePath.size() <= 200
         && data.label is string && data.label.size() <= 120
         && data.createdAt is timestamp;
+    }
+
+
+    function isValidAdminPasscode(data) {
+      return data.keys().hasAll(['salt', 'hash', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['salt', 'hash', 'updatedAt', 'updatedBy'])
+        && data.salt is string && data.salt.matches('^[a-f0-9]{32}$')
+        && data.hash is string && data.hash.matches('^[a-f0-9]{128}$')
+        && data.updatedAt is string && data.updatedAt.size() <= 40
+        && data.updatedBy is string && data.updatedBy.size() <= 180;
     }
 
     // -------------------------------------------------------------------------
@@ -461,6 +471,17 @@ service cloud.firestore {
       allow list: if isStaff();
       allow create: if isValidId(logId) && isStaff() && isValidAuditLog(incoming()) && incoming().actorId == request.auth.uid && incoming().createdAt == request.time;
       allow update, delete: if false;
+    }
+
+
+    // Admin passcode hash (Phase 2). Admins only: staff and clients can
+    // neither read nor write it, and it can never be listed. The stored
+    // value is a scrypt hash with a random salt, never the plaintext.
+    match /admin_lock/{lockId} {
+      allow get: if lockId == 'passcode' && isAdmin();
+      allow list: if false;
+      allow create, update: if lockId == 'passcode' && isAdmin() && isValidAdminPasscode(incoming());
+      allow delete: if lockId == 'passcode' && isAdmin();
     }
 
     match /analytics_events/{eventId} {

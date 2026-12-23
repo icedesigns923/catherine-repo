@@ -19,6 +19,7 @@ import { Plus, Eye, Upload, Trash2, Loader2, Check, AlertCircle, ExternalLink } 
 import { db } from '@/lib/firebase';
 import { CATEGORIES_SEED, SERVICES_DATA } from '@/lib/content';
 import { recordAuditLog } from '@/lib/audit';
+import { uploadMediaFile, deleteStoredFile } from '@/lib/storage-files';
 import { useFirebase } from '../FirebaseProvider';
 
 function makeDocId(prefix: string): string {
@@ -37,7 +38,7 @@ function slugify(str: string) {
 function isValidPublicImagePathOrUrl(val: string): boolean {
   const trimmed = val.trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/api/files')) return false;
+  if (trimmed.startsWith('/api/files') || trimmed.startsWith('client-documents/') || trimmed.startsWith('media/')) return false;
   if (trimmed.startsWith('/')) return true;
   try {
     const parsed = new URL(trimmed);
@@ -225,7 +226,7 @@ export function AdminContentManager({
       }
       if (!isValidPublicImagePathOrUrl(postForm.featuredImage)) {
         throw new Error(
-          'Featured image must be a local /images/... path or a public https:// image URL (private /api/files URLs cannot load for public visitors).',
+          'Featured image must be a local /images/... path or a public https:// image URL (private storage files cannot load for public visitors).',
         );
       }
 
@@ -409,7 +410,7 @@ export function AdminContentManager({
       }
       if (!isValidPublicImagePathOrUrl(imageUrl)) {
         throw new Error(
-          'Image URL must be a local /images/... path or a public https:// URL (private /api/files URLs cannot be displayed to public visitors).',
+          'Image URL must be a local /images/... path or a public https:// URL (private storage files cannot be displayed to public visitors).',
         );
       }
 
@@ -581,32 +582,25 @@ export function AdminContentManager({
     setNotice('');
     setErrorMsg('');
     try {
-      const idToken = await user.getIdToken();
       let uploadedCount = 0;
       for (const file of Array.from(files)) {
-        const fd = new FormData();
-        fd.append('file', file);
-        fd.append('scope', 'media');
-        const res = await fetch('/api/files', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${idToken}` },
-          body: fd,
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || `Upload failed for ${file.name}`);
-        }
         const mediaId = `media_${Date.now()}_${uploadedCount}`;
-        await setDoc(doc(db, 'media', mediaId), {
-          title: file.name.slice(0, 160),
-          storagePath: data.storagePath,
-          downloadUrl: `/api/files?scope=media&docId=${mediaId}`,
-          altText: (mediaAlt || file.name).slice(0, 240),
-          mimeType: data.mimeType,
-          sizeBytes: data.sizeBytes,
-          uploadedBy: user.uid,
-          createdAt: serverTimestamp(),
-        });
+        const data = await uploadMediaFile(file, mediaId);
+        try {
+          await setDoc(doc(db, 'media', mediaId), {
+            title: file.name.slice(0, 160),
+            storagePath: data.storagePath,
+            downloadUrl: '',
+            altText: (mediaAlt || file.name).slice(0, 240),
+            mimeType: data.mimeType,
+            sizeBytes: data.sizeBytes,
+            uploadedBy: user.uid,
+            createdAt: serverTimestamp(),
+          });
+        } catch (err) {
+          await deleteStoredFile(data.storagePath);
+          throw err;
+        }
         uploadedCount += 1;
       }
       setMediaAlt('');
@@ -624,7 +618,9 @@ export function AdminContentManager({
     if (!user) return;
     setErrorMsg('');
     try {
+      const target = media.find((m) => String(m.id) === id);
       await deleteDoc(doc(db, 'media', id));
+      await deleteStoredFile(String(target?.storagePath || ''));
       setMedia((prev) => prev.filter((m) => m.id !== id));
       setNotice('Media record removed.');
     } catch (err) {

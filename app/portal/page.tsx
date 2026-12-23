@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
+import { downloadStoredFile } from '@/lib/storage-files';
 import { useFirebase } from '@/components/FirebaseProvider';
 
 interface ClientOrg {
@@ -142,27 +143,11 @@ export default function ClientPortalPage() {
     }
   }
 
-  async function handleSecureDownload(docId: string, fileName: string) {
+  async function handleSecureDownload(storagePath: string, fileName: string) {
     if (!user) return;
     setDownloadError('');
     try {
-      const idToken = await user.getIdToken();
-      const res = await fetch(`/api/files?scope=client_documents&docId=${encodeURIComponent(docId)}`, {
-        headers: { Authorization: `Bearer ${idToken}` },
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error || 'Access denied or file unavailable.');
-      }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName || 'document';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await downloadStoredFile(storagePath, fileName || 'document');
     } catch (err) {
       setDownloadError(err instanceof Error ? err.message : 'Download failed.');
     }
@@ -480,7 +465,7 @@ export default function ClientPortalPage() {
                           <button
                             type="button"
                             onClick={() =>
-                              handleSecureDownload(String(docItem.id), String(docItem.fileName || 'report'))
+                              handleSecureDownload(String(docItem.storagePath || ''), String(docItem.fileName || 'report'))
                             }
                             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#042F5E] hover:bg-[#032245] text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                           >

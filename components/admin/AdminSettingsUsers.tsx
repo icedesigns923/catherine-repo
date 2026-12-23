@@ -461,7 +461,7 @@ export function AdminSettingsUsers({
               <div>
                 <h3 className="text-base font-bold text-[#042F5E]">Admin Console Password Lock</h3>
                 <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
-                  Google sign-in remains required on this project to authorise Firestore access. You can optionally add an extra single-password unlock screen after Google sign-in.
+                  Google sign-in remains required on this project to authorise Firestore access. You can optionally add an extra single-password unlock screen after Google sign-in. A passcode saved here gates administrator accounts; staff accounts are gated only when the server ADMIN_PASSWORD secret is set.
                 </p>
               </div>
             </div>
