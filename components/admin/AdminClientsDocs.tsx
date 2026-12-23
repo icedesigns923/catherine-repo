@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   collection,
   doc,
@@ -10,13 +10,18 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  startAfter,
   updateDoc,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { Upload, Loader2, Check, FileText } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
 import { recordAuditLog } from '@/lib/audit';
 import { useFirebase } from '../FirebaseProvider';
+
+const PAGE_SIZE = 50;
+type ListKey = 'clients' | 'client_documents' | 'support_requests' | 'appointments';
 
 export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' }) {
   const { user } = useFirebase();
@@ -25,6 +30,19 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
   const [supportList, setSupportList] = useState<Record<string, unknown>[]>([]);
   const [appointments, setAppointments] = useState<Record<string, unknown>[]>([]);
   const [saving, setSaving] = useState(false);
+  const [hasMore, setHasMore] = useState<Record<ListKey, boolean>>({
+    clients: false,
+    client_documents: false,
+    support_requests: false,
+    appointments: false,
+  });
+  const [loadingMore, setLoadingMore] = useState<ListKey | null>(null);
+  const cursorsRef = useRef<Record<ListKey, QueryDocumentSnapshot | null>>({
+    clients: null,
+    client_documents: null,
+    support_requests: null,
+    appointments: null,
+  });
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -58,45 +76,87 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
     notes: '',
   });
 
+  const setters: Record<ListKey, React.Dispatch<React.SetStateAction<Record<string, unknown>[]>>> = {
+    clients: setClients,
+    client_documents: setDocsList,
+    support_requests: setSupportList,
+    appointments: setAppointments,
+  };
+
   const loadAll = useCallback(async () => {
     try {
-      const [cSnap, dSnap, sSnap, aSnap] = await Promise.all([
-        getDocs(query(collection(db, 'clients'), orderBy('createdAt', 'desc'), limit(50))),
-        getDocs(query(collection(db, 'client_documents'), orderBy('createdAt', 'desc'), limit(50))),
-        getDocs(query(collection(db, 'support_requests'), orderBy('createdAt', 'desc'), limit(50))),
-        getDocs(query(collection(db, 'appointments'), orderBy('createdAt', 'desc'), limit(50))),
-      ]);
-      setClients(cSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setDocsList(dSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setSupportList(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      setAppointments(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const keys: ListKey[] = ['clients', 'client_documents', 'support_requests', 'appointments'];
+      const snaps = await Promise.all(
+        keys.map((key) =>
+          getDocs(query(collection(db, key), orderBy('createdAt', 'desc'), limit(PAGE_SIZE))),
+        ),
+      );
+      keys.forEach((key, i) => {
+        const snap = snaps[i];
+        cursorsRef.current[key] = snap.docs[snap.docs.length - 1] ?? null;
+        setHasMore((prev) => ({ ...prev, [key]: snap.docs.length === PAGE_SIZE }));
+        setters[key](snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      });
     } catch (err) {
       handleFirestoreError(err, OperationType.LIST, 'clients');
     }
+    // setters are stable useState functions
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const loadMore = useCallback(
+    async (key: ListKey) => {
+      const cursor = cursorsRef.current[key];
+      if (!cursor || loadingMore) return;
+      setLoadingMore(key);
+      try {
+        const snap = await getDocs(
+          query(
+            collection(db, key),
+            orderBy('createdAt', 'desc'),
+            startAfter(cursor),
+            limit(PAGE_SIZE),
+          ),
+        );
+        cursorsRef.current[key] = snap.docs[snap.docs.length - 1] ?? cursor;
+        setHasMore((prev) => ({ ...prev, [key]: snap.docs.length === PAGE_SIZE }));
+        setters[key]((prev) => [
+          ...prev,
+          ...snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+        ]);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.LIST, key);
+      } finally {
+        setLoadingMore(null);
+      }
+    },
+    // setters are stable useState functions
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loadingMore],
+  );
+
   useEffect(() => {
-    let active = true;
-    Promise.all([
-      getDocs(query(collection(db, 'clients'), orderBy('createdAt', 'desc'), limit(50))),
-      getDocs(query(collection(db, 'client_documents'), orderBy('createdAt', 'desc'), limit(50))),
-      getDocs(query(collection(db, 'support_requests'), orderBy('createdAt', 'desc'), limit(50))),
-      getDocs(query(collection(db, 'appointments'), orderBy('createdAt', 'desc'), limit(50))),
-    ])
-      .then(([cSnap, dSnap, sSnap, aSnap]) => {
-        if (!active) return;
-        setClients(cSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setDocsList(dSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setSupportList(sSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-        setAppointments(aSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
-      })
-      .catch((err) => {
-        handleFirestoreError(err, OperationType.LIST, 'clients');
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const timer = setTimeout(() => {
+      void loadAll();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadAll]);
+
+  function loadMoreButton(key: ListKey, label: string, shown: number) {
+    if (!hasMore[key]) return null;
+    return (
+      <div className="pt-2 text-center">
+        <button
+          type="button"
+          onClick={() => void loadMore(key)}
+          disabled={loadingMore === key}
+          className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#042F5E] hover:bg-[#F3F6F9] cursor-pointer disabled:opacity-60"
+        >
+          {loadingMore === key ? 'Loading...' : `Load more ${label} (showing ${shown})`}
+        </button>
+      </div>
+    );
+  }
 
   async function handleCreateClient(e: React.FormEvent) {
     e.preventDefault();
@@ -329,6 +389,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
                 </div>
               ))
             )}
+            {loadMoreButton('appointments', 'appointments', appointments.length)}
           </div>
 
           <form onSubmit={handleCreateAppointment} className="lg:col-span-5 rounded-xl border border-slate-200 bg-[#F3F6F9] p-6 space-y-3">
@@ -474,6 +535,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
           <button type="submit" disabled={saving} className="w-full px-4 py-2.5 rounded-lg bg-[#0CA42D] text-white text-sm font-semibold">
             Save Client Organisation
           </button>
+          {loadMoreButton('clients', 'clients', clients.length)}
         </form>
 
         <div className="lg:col-span-7 rounded-xl border border-slate-200 bg-white p-6 space-y-4">
@@ -535,7 +597,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
 
           <div className="pt-4 border-t border-slate-100 space-y-2">
             <p className="text-xs font-semibold text-slate-500">Assigned Documents ({docsList.length})</p>
-            {docsList.slice(0, 6).map((d) => (
+            {docsList.map((d) => (
               <div key={String(d.id)} className="flex items-center justify-between text-xs bg-[#F3F6F9] rounded-lg px-3 py-2">
                 <span className="flex items-center gap-2 font-medium text-[#042F5E]">
                   <FileText className="w-3.5 h-3.5 text-[#0CA42D]" />
@@ -544,6 +606,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
                 <span className="font-mono text-slate-500">{String(d.visibility)}</span>
               </div>
             ))}
+            {loadMoreButton('client_documents', 'documents', docsList.length)}
           </div>
         </div>
       </div>
@@ -558,6 +621,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
             {supportList.map((sr) => (
               <SupportRow key={String(sr.id)} item={sr} onSave={handleReplySupport} />
             ))}
+            {loadMoreButton('support_requests', 'support requests', supportList.length)}
           </div>
         )}
       </div>

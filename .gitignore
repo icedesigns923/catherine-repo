@@ -5,3 +5,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local uploads and admin passcode (never commit)
+.data/
+tsconfig.tsbuildinfo

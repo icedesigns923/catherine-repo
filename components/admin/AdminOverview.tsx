@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import {
   collection,
   doc,
+  getCountFromServer,
   getDoc,
   getDocs,
   limit,
@@ -11,6 +12,8 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  where,
+  type QueryConstraint,
 } from 'firebase/firestore';
 import { Database, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { db } from '@/lib/firebase';
@@ -58,37 +61,57 @@ export function AdminOverview({ onNavigate }: { onNavigate: (tab: string) => voi
     setLoading(true);
     setLoadError('');
     try {
-      const [enqSnap, clientSnap, postSnap, apptSnap, supSnap, analyticsSnap] =
-        await Promise.all([
-          getDocs(query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'), limit(50))),
-          getDocs(query(collection(db, 'clients'), limit(50))),
-          getDocs(query(collection(db, 'posts'), limit(50))),
-          getDocs(query(collection(db, 'appointments'), limit(50))),
-          getDocs(query(collection(db, 'support_requests'), limit(50))),
-          getDocs(query(collection(db, 'analytics_events'), limit(100))),
-        ]);
+      const count = async (name: string, ...constraints: QueryConstraint[]) => {
+        const snap = await getCountFromServer(query(collection(db, name), ...constraints));
+        return snap.data().count;
+      };
+      const [
+        enqSnap,
+        enquiriesNew,
+        enquiriesTotal,
+        clientsTotal,
+        clientsArchived,
+        postsPublished,
+        apptsRequested,
+        apptsConfirmed,
+        supportTotal,
+        supportResolved,
+        conversionEvents,
+      ] = await Promise.all([
+        getDocs(query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'), limit(5))),
+        count('enquiries', where('status', '==', 'new')),
+        count('enquiries'),
+        count('clients'),
+        count('clients', where('status', '==', 'archived')),
+        count('posts', where('status', '==', 'published')),
+        count('appointments', where('status', '==', 'requested')),
+        count('appointments', where('status', '==', 'confirmed')),
+        count('support_requests'),
+        count('support_requests', where('status', '==', 'resolved')),
+        count('analytics_events'),
+      ]);
 
-      const enqDocs = enqSnap.docs.map((d) => ({ id: d.id, ...d.data() } as Record<string, unknown>));
       setRecentEnquiries(
-        enqDocs.slice(0, 5).map((e) => ({
-          id: String(e.id || ''),
-          name: String(e.name || ''),
-          businessName: String(e.businessName || ''),
-          serviceInterest: String(e.serviceInterest || ''),
-          status: String(e.status || 'new'),
-        })),
+        enqSnap.docs.map((d) => {
+          const e = d.data();
+          return {
+            id: d.id,
+            name: String(e.name || ''),
+            businessName: String(e.businessName || ''),
+            serviceInterest: String(e.serviceInterest || ''),
+            status: String(e.status || 'new'),
+          };
+        }),
       );
 
       setCounts({
-        enquiriesNew: enqDocs.filter((e) => e.status === 'new').length,
-        enquiriesTotal: enqDocs.length,
-        clientsActive: clientSnap.docs.filter((d) => d.data().status !== 'archived').length,
-        postsPublished: postSnap.docs.filter((d) => d.data().status === 'published').length,
-        appointmentsUpcoming: apptSnap.docs.filter((d) =>
-          ['requested', 'confirmed'].includes(String(d.data().status)),
-        ).length,
-        supportOpen: supSnap.docs.filter((d) => d.data().status !== 'resolved').length,
-        conversionEvents: analyticsSnap.size,
+        enquiriesNew,
+        enquiriesTotal,
+        clientsActive: clientsTotal - clientsArchived,
+        postsPublished,
+        appointmentsUpcoming: apptsRequested + apptsConfirmed,
+        supportOpen: supportTotal - supportResolved,
+        conversionEvents,
       });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Unable to load dashboard summary.');

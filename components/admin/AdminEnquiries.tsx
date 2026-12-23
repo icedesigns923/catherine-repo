@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   collection,
   doc,
@@ -9,7 +9,9 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  startAfter,
   updateDoc,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import { Loader2, Search, Check } from 'lucide-react';
 import { db } from '@/lib/firebase';
@@ -32,10 +34,33 @@ interface EnquiryRecord {
   internalNotes: string;
 }
 
+const PAGE_SIZE = 50;
+
+function toEnquiryRecord(d: QueryDocumentSnapshot): EnquiryRecord {
+  const data = d.data();
+  return {
+    id: d.id,
+    name: String(data.name || ''),
+    businessName: String(data.businessName || ''),
+    email: String(data.email || ''),
+    phone: String(data.phone || ''),
+    serviceInterest: String(data.serviceInterest || ''),
+    message: String(data.message || ''),
+    source: String(data.source || ''),
+    preferredDate: String(data.preferredDate || ''),
+    status: (data.status || 'new') as EnquiryRecord['status'],
+    assignedTo: String(data.assignedTo || ''),
+    internalNotes: String(data.internalNotes || ''),
+  };
+}
+
 export function AdminEnquiries() {
   const { user } = useFirebase();
   const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const cursorRef = useRef<QueryDocumentSnapshot | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<EnquiryRecord | null>(null);
@@ -44,26 +69,11 @@ export function AdminEnquiries() {
 
   const loadEnquiries = useCallback(async () => {
     try {
-      const q = query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'), limit(100));
+      const q = query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'), limit(PAGE_SIZE));
       const snap = await getDocs(q);
-      const rows: EnquiryRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          name: String(data.name || ''),
-          businessName: String(data.businessName || ''),
-          email: String(data.email || ''),
-          phone: String(data.phone || ''),
-          serviceInterest: String(data.serviceInterest || ''),
-          message: String(data.message || ''),
-          source: String(data.source || ''),
-          preferredDate: String(data.preferredDate || ''),
-          status: (data.status || 'new') as EnquiryRecord['status'],
-          assignedTo: String(data.assignedTo || ''),
-          internalNotes: String(data.internalNotes || ''),
-        };
-      });
-      setEnquiries(rows);
+      cursorRef.current = snap.docs[snap.docs.length - 1] ?? null;
+      setHasMore(snap.docs.length === PAGE_SIZE);
+      setEnquiries(snap.docs.map(toEnquiryRecord));
     } catch (err) {
       handleFirestoreError(err, OperationType.LIST, 'enquiries');
     } finally {
@@ -71,39 +81,33 @@ export function AdminEnquiries() {
     }
   }, []);
 
+  const loadMoreEnquiries = useCallback(async () => {
+    if (!cursorRef.current || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const q = query(
+        collection(db, 'enquiries'),
+        orderBy('createdAt', 'desc'),
+        startAfter(cursorRef.current),
+        limit(PAGE_SIZE),
+      );
+      const snap = await getDocs(q);
+      cursorRef.current = snap.docs[snap.docs.length - 1] ?? cursorRef.current;
+      setHasMore(snap.docs.length === PAGE_SIZE);
+      setEnquiries((prev) => [...prev, ...snap.docs.map(toEnquiryRecord)]);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, 'enquiries');
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore]);
+
   useEffect(() => {
-    let active = true;
-    getDocs(query(collection(db, 'enquiries'), orderBy('createdAt', 'desc'), limit(100)))
-      .then((snap) => {
-        if (!active) return;
-        const rows: EnquiryRecord[] = snap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            name: String(data.name || ''),
-            businessName: String(data.businessName || ''),
-            email: String(data.email || ''),
-            phone: String(data.phone || ''),
-            serviceInterest: String(data.serviceInterest || ''),
-            message: String(data.message || ''),
-            source: String(data.source || ''),
-            preferredDate: String(data.preferredDate || ''),
-            status: (data.status || 'new') as EnquiryRecord['status'],
-            assignedTo: String(data.assignedTo || ''),
-            internalNotes: String(data.internalNotes || ''),
-          };
-        });
-        setEnquiries(rows);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (active) setLoading(false);
-        handleFirestoreError(err, OperationType.LIST, 'enquiries');
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    const timer = setTimeout(() => {
+      void loadEnquiries();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadEnquiries]);
 
   async function handleUpdateEnquiry(e: React.FormEvent) {
     e.preventDefault();
@@ -221,6 +225,18 @@ export function AdminEnquiries() {
                   </p>
                 </button>
               ))}
+            </div>
+          )}
+          {hasMore && (
+            <div className="border-t border-slate-100 p-3 text-center">
+              <button
+                type="button"
+                onClick={() => void loadMoreEnquiries()}
+                disabled={loadingMore}
+                className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-[#042F5E] hover:bg-[#F3F6F9] cursor-pointer disabled:opacity-60"
+              >
+                {loadingMore ? 'Loading...' : `Load more enquiries (showing ${enquiries.length})`}
+              </button>
             </div>
           )}
         </div>
