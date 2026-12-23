@@ -1,6 +1,6 @@
 # ICE Digital Services — Website, Admin Dashboard & Client Portal
 
-Business systems, bookkeeping, inventory management, production costing, software implementation, and SME operational controls platform built with **Next.js (App Router + TypeScript)**, **Tailwind CSS**, and **Firebase (Authentication + Firestore + Storage)**.
+Business systems, bookkeeping, inventory management, production costing, software implementation, and SME operational controls platform built with **Next.js (App Router + TypeScript)**, **Tailwind CSS**, and **Firebase (Authentication + Firestore)** and **Supabase Storage** for files.
 
 ---
 
@@ -26,12 +26,13 @@ Business systems, bookkeeping, inventory management, production costing, softwar
   - Protected by Google Sign-In + Firestore RBAC (`admins` / `users.role` checks).
   - Manage Enquiry Inbox, Clients, Private Client Documents, Appointments, Blog Posts (Draft/Preview/Publish/Archive), Categories, Services, Software Guides, Media Library, Site Settings, Users/Roles, and immutable Audit Logs.
 - **Private Client Portal** (`/portal`)
-  - Protected by Google Sign-In and isolated by `userId` / `clientUserId` at both Firestore Security Rules and Firebase Storage Rules (`storage.rules`). Client document files live in Firebase Storage under `client-documents/{clientUserId}/{docId}/`, media under `media/{mediaId}/`; nothing is stored on the web server's local disk.
+  - Protected by Google Sign-In and isolated by `userId` / `clientUserId` in Firestore Security Rules. Client document and media files live in a **private Supabase Storage bucket** (`ice-files`, paths `client-documents/{clientUserId}/{docId}/` and `media/{mediaId}/`), reached only through the server route `/api/files`, which verifies the caller's Firebase ID token and role (staff upload/delete; a client downloads only their own `client_visible` documents, checked against the Firestore record). Nothing is stored on the web server's local disk. Supabase Storage is used instead of Firebase Storage, which requires the paid Blaze plan.
 
 ---
 
 ## 2. Environment Variables (`.env.example`)
 Never commit `.env` or secret keys to Git. Configure these in Vercel/Netlify or AI Studio Secrets:
+- `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (server-only secrets, required for file uploads/downloads via `/api/files`; without them the route fails with a clear 503 config error — there is no local-disk fallback). The service_role key bypasses Supabase row-level security: keep it only in hosting environment variables, never prefix it with `NEXT_PUBLIC_`, never commit it to Git, and never send it in chat or email.
 - `ADMIN_PASSWORD` (optional server-only secret; when set, it is the admin console unlock passcode for all staff and overrides the Firestore-stored passcode)
 - `ADMIN_SESSION_SECRET` (optional server-only secret, 16+ characters; signs admin unlock tokens so they survive server restarts — without it, unlock tokens reset on restart)
 - `GEMINI_API_KEY` (optional server-only secret if AI features are added later)
@@ -44,21 +45,19 @@ Never commit `.env` or secret keys to Git. Configure these in Vercel/Netlify or 
 ## 3. Database Schema & Security Rules
 - Data model blueprint: `firebase-blueprint.json`
 - Production Firestore rules: `firestore.rules`
-- Production Storage rules: `storage.rules` (default deny; staff manage `client-documents/` and `media/`, a client can download only their own `client_visible` documents; 5 MB limit and a PDF/PNG/JPG/WEBP/CSV/XLSX/DOCX allowlist)
-- Admin passcode: the optional unlock passcode hash (scrypt + salt, never plaintext) is stored in Firestore at `admin_lock/passcode`, readable/writable by admins only. A passcode saved in Admin → Settings gates administrator accounts; staff are gated only when the server `ADMIN_PASSWORD` environment secret is set. It is a screen-lock after Google sign-in, not a substitute for Firestore/Storage rules.
+- File storage: private Supabase Storage bucket `ice-files` with **no public policies** (the service_role key bypasses RLS, so `/api/files` authorisation is the only door). 5 MB limit and a PDF/PNG/JPG/WEBP/CSV/XLSX/DOCX allowlist are enforced server-side, including a file-signature check against the declared type.
+- Admin passcode: the optional unlock passcode hash (scrypt + salt, never plaintext) is stored in Firestore at `admin_lock/passcode`, readable/writable by admins only. A passcode saved in Admin → Settings gates administrator accounts; staff are gated only when the server `ADMIN_PASSWORD` environment secret is set. It is a screen-lock after Google sign-in, not a substitute for Firestore rules or the `/api/files` authorisation checks.
 - Security specification & Dirty Dozen test suite: `security_spec.md`, `firestore.rules.test.ts`
 - Validate rules with ESLint:
   ```bash
   bunx eslint firestore.rules
   ```
-- Before uploads, downloads or the stored admin passcode work live, in the Firebase console for this project:
-  1. **Enable Firebase Storage** (Build → Storage → Get started) if it is not enabled yet, and check the current Firebase Storage pricing/plan requirements for the project.
-  2. **Deploy `storage.rules`** (Storage → Rules, paste the file, Publish; or `bunx firebase-tools deploy --only storage`).
-  3. **Deploy the updated `firestore.rules`** (Firestore Database → Rules, paste the file, Publish; or the command below). The `admin_lock` rules and the 5 MB document-size validation are part of this update.
-  ```bash
-  bunx firebase-tools deploy --only firestore:rules,storage
-  ```
-- Documents uploaded before the Storage move point at old server-disk paths (`client_documents/...`, `media/{file}`) and cannot be downloaded from Storage; re-upload them from Admin so they land under the new `client-documents/...` / `media/{mediaId}/` paths.
+- Before uploads, downloads or the stored admin passcode work live:
+  1. **Create the private bucket** in the Supabase dashboard: Storage → New bucket → name `ice-files`, **Public bucket OFF**. Add no storage policies; the bucket must stay private.
+  2. **Set server env vars** in the hosting provider (Vercel/Netlify): `SUPABASE_URL` (Project Settings → API → Project URL) and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API → `service_role` secret). Server-only: never `NEXT_PUBLIC_`, never in Git, never in chat. Redeploy after setting them.
+  3. **Deploy the updated `firestore.rules`** in the Firebase console (Firestore Database → select the named database `ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7`, not `(default)` → Rules, paste the file, Publish; or `bunx firebase-tools deploy --only firestore:rules`). The `admin_lock` rules and the 5 MB document-size validation are part of this update.
+  4. **Test** signed in as admin (upload a client document, upload/delete media, set and unlock with a passcode) and as that client in the portal (download the document; confirm an `internal_only` document and another client's document cannot be downloaded).
+- Documents uploaded before the storage move point at old server-disk paths (`client_documents/...`, `media/{file}`) and cannot be downloaded from Supabase Storage; re-upload them from Admin so they land under the new `client-documents/...` / `media/{mediaId}/` paths.
 
 ---
 
