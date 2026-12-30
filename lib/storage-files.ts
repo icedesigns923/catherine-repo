@@ -107,20 +107,34 @@ export async function uploadMediaFile(file: File, mediaId: string): Promise<Uplo
   return uploadViaApi(file, { kind: 'media', mediaId });
 }
 
-export async function downloadStoredFile(storagePath: string, fileName: string): Promise<void> {
+// Fetch a stored file through the authenticated /api/files route.
+// Staff may fetch any well-formed path; clients only their own
+// client-visible documents (enforced server-side). Used for both
+// Download and in-browser View/preview, so private media is never
+// exposed through a public or signed URL.
+export async function fetchStoredFileBlob(storagePath: string, fileName: string): Promise<Blob> {
   if (!storagePath || isLegacyLocalStoragePath(storagePath)) {
     throw new Error(
       'This file was uploaded before the storage move and is no longer available. Please ask ICE Digital Services to re-upload it.',
     );
   }
   const params = new URLSearchParams({ path: storagePath, name: fileName || 'document' });
-  const res = await fetch(`/api/files?${params.toString()}`, {
-    headers: await authHeaders(),
-  });
-  if (!res.ok) {
-    throw await errorFromResponse(res, 'Download failed. Please try again.');
+  let res: Response;
+  try {
+    res = await fetch(`/api/files?${params.toString()}`, {
+      headers: await authHeaders(),
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the file server: ${describeClientError(err, 'network error')}`);
   }
-  const blob = await res.blob();
+  if (!res.ok) {
+    throw await errorFromResponse(res, 'File could not be loaded. Please try again.');
+  }
+  return res.blob();
+}
+
+export async function downloadStoredFile(storagePath: string, fileName: string): Promise<void> {
+  const blob = await fetchStoredFileBlob(storagePath, fileName);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

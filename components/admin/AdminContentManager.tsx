@@ -15,11 +15,12 @@ import {
   updateDoc,
   deleteDoc,
 } from 'firebase/firestore';
-import { Plus, Eye, Upload, Trash2, Loader2, Check, AlertCircle, ExternalLink } from 'lucide-react';
+import { Plus, Eye, Upload, Trash2, Loader2, Check, AlertCircle, ExternalLink, Download, X } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { CATEGORIES_SEED, SERVICES_DATA } from '@/lib/content';
 import { recordAuditLog } from '@/lib/audit';
-import { uploadMediaFile, deleteStoredFile } from '@/lib/storage-files';
+import { uploadMediaFile, deleteStoredFile, downloadStoredFile, fetchStoredFileBlob } from '@/lib/storage-files';
+import { mediaPreviewKind, mediaFileName, type MediaPreviewKind } from '@/lib/media-preview';
 import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 
@@ -141,6 +142,22 @@ export function AdminContentManager({
   // Media state
   const [media, setMedia] = useState<Record<string, unknown>[]>([]);
   const [mediaAlt, setMediaAlt] = useState('');
+  const [mediaBusyId, setMediaBusyId] = useState<string | null>(null);
+  const [mediaPreview, setMediaPreview] = useState<{
+    id: string;
+    title: string;
+    mimeType: string;
+    url: string;
+    kind: MediaPreviewKind;
+  } | null>(null);
+
+  // Revoke the preview object URL when it closes/changes/unmounts so
+  // private file blobs are not kept alive longer than needed.
+  useEffect(() => {
+    return () => {
+      if (mediaPreview?.url) URL.revokeObjectURL(mediaPreview.url);
+    };
+  }, [mediaPreview?.url]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -622,6 +639,42 @@ export function AdminContentManager({
     }
   }
 
+  async function handleViewMedia(record: Record<string, unknown>) {
+    const id = String(record.id);
+    setMediaBusyId(id);
+    setErrorMsg('');
+    try {
+      const blob = await fetchStoredFileBlob(String(record.storagePath || ''), mediaFileName(record));
+      const mimeType = String(record.mimeType || blob.type || '');
+      setMediaPreview({
+        id,
+        title: mediaFileName(record),
+        mimeType,
+        url: URL.createObjectURL(blob),
+        kind: mediaPreviewKind(mimeType || blob.type),
+      });
+    } catch (err) {
+      console.error('[media-view] failed:', err);
+      setErrorMsg(describeClientError(err, 'Unable to view this file.'));
+    } finally {
+      setMediaBusyId(null);
+    }
+  }
+
+  async function handleDownloadMedia(record: Record<string, unknown>) {
+    const id = String(record.id);
+    setMediaBusyId(id);
+    setErrorMsg('');
+    try {
+      await downloadStoredFile(String(record.storagePath || ''), mediaFileName(record));
+    } catch (err) {
+      console.error('[media-download] failed:', err);
+      setErrorMsg(describeClientError(err, 'Unable to download this file.'));
+    } finally {
+      setMediaBusyId(null);
+    }
+  }
+
   async function handleDeleteMedia(id: string) {
     if (!user) return;
     setErrorMsg('');
@@ -630,6 +683,7 @@ export function AdminContentManager({
       await deleteDoc(doc(db, 'media', id));
       await deleteStoredFile(String(target?.storagePath || ''));
       setMedia((prev) => prev.filter((m) => m.id !== id));
+      setMediaPreview((prev) => (prev?.id === id ? null : prev));
       setNotice('Media record removed.');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to delete media file.');
@@ -1660,19 +1714,103 @@ export function AdminContentManager({
                   {String(m.mimeType)} · <span className="font-mono tabular-nums">{Math.round(Number(m.sizeBytes || 0) / 1024)} KB</span>
                 </p>
                 <p className="text-xs text-slate-600">Alt: {String(m.altText || 'None')}</p>
-                {isAdmin && (
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => handleDeleteMedia(String(m.id))}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline pt-1 cursor-pointer"
+                    disabled={mediaBusyId === String(m.id)}
+                    onClick={() => handleViewMedia(m)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#042F5E] hover:underline cursor-pointer disabled:opacity-50"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Remove</span>
+                    {mediaBusyId === String(m.id) ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+                    <span>View</span>
                   </button>
-                )}
+                  <button
+                    type="button"
+                    disabled={mediaBusyId === String(m.id)}
+                    onClick={() => handleDownloadMedia(m)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#042F5E] hover:underline cursor-pointer disabled:opacity-50"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download</span>
+                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteMedia(String(m.id))}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
+
+          {mediaPreview && (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Preview ${mediaPreview.title}`}
+              onClick={() => setMediaPreview(null)}
+            >
+              <div
+                className="w-full max-w-3xl max-h-[90vh] overflow-auto rounded-xl bg-white p-4 space-y-3"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#042F5E] truncate">{mediaPreview.title}</p>
+                    <p className="text-xs text-slate-500">{mediaPreview.mimeType}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMediaPreview(null)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:underline cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                    <span>Close</span>
+                  </button>
+                </div>
+                {mediaPreview.kind === 'image' && (
+                  // Private blob preview: next/image cannot optimise an
+                  // authenticated object URL, and no public URL exists.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={mediaPreview.url}
+                    alt={mediaPreview.title}
+                    className="mx-auto max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+                  />
+                )}
+                {mediaPreview.kind === 'pdf' && (
+                  <iframe
+                    src={mediaPreview.url}
+                    title={mediaPreview.title}
+                    className="h-[70vh] w-full rounded-lg border border-slate-200"
+                  />
+                )}
+                {mediaPreview.kind === 'none' && (
+                  <p className="text-sm text-slate-600">
+                    This file type cannot be previewed in the browser. Use Download to open it.
+                  </p>
+                )}
+                <button
+                  type="button"
+                  disabled={mediaBusyId === mediaPreview.id}
+                  onClick={() => {
+                    const record = media.find((m) => String(m.id) === mediaPreview.id);
+                    if (record) void handleDownloadMedia(record);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#042F5E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#063a73] cursor-pointer disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>Download</span>
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
