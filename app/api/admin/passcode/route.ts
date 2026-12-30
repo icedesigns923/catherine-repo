@@ -35,7 +35,9 @@ export async function GET(req: NextRequest) {
   }
 
   const configuredViaEnv = getEnvAdminPassword().length > 0;
-  const stored = configuredViaEnv ? null : await readStoredPasscode();
+  // A Firestore-stored passcode hash is admin-only in firestore.rules, so
+  // it gates admins only. Staff are gated only by ADMIN_PASSWORD (env).
+  const stored = configuredViaEnv || !caller.isAdmin ? null : await readStoredPasscode(idToken);
   const lockEnabled = configuredViaEnv || stored !== null;
 
   const unlockHeader = (req.headers.get('x-admin-unlock') || '').trim();
@@ -71,7 +73,7 @@ export async function POST(req: NextRequest) {
 
     if (action === 'unlock') {
       const configuredViaEnv = getEnvAdminPassword().length > 0;
-      const stored = configuredViaEnv ? null : await readStoredPasscode();
+      const stored = configuredViaEnv || !caller.isAdmin ? null : await readStoredPasscode(idToken);
       if (!configuredViaEnv && !stored) {
         return NextResponse.json({ ok: true, lockEnabled: false, unlocked: true });
       }
@@ -88,7 +90,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Please enter the admin passcode.' }, { status: 400 });
       }
 
-      const valid = await verifyAdminPasscode(password);
+      const valid = await verifyAdminPasscode(password, idToken);
       if (!valid) {
         recordUnlockFailure(rateKey);
         return NextResponse.json({ error: 'Incorrect admin passcode.' }, { status: 401 });
@@ -121,7 +123,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const existing = await readStoredPasscode();
+      const existing = await readStoredPasscode(idToken);
       if (existing) {
         const limitCheck = checkUnlockRateLimit(rateKey);
         if (!limitCheck.allowed) {
@@ -130,7 +132,7 @@ export async function POST(req: NextRequest) {
             { status: 429 },
           );
         }
-        const ok = await verifyAdminPasscode(currentPassword);
+        const ok = await verifyAdminPasscode(currentPassword, idToken);
         if (!ok) {
           recordUnlockFailure(rateKey);
           return NextResponse.json({ error: 'Current passcode is incorrect.' }, { status: 401 });
@@ -138,7 +140,7 @@ export async function POST(req: NextRequest) {
         clearUnlockFailures(rateKey);
       }
 
-      await writeStoredPasscode(password, caller.email);
+      await writeStoredPasscode(password, caller.email, idToken);
       const unlockToken = createUnlockToken(caller.uid);
       return NextResponse.json({
         ok: true,
@@ -159,7 +161,7 @@ export async function POST(req: NextRequest) {
           { status: 409 },
         );
       }
-      const existing = await readStoredPasscode();
+      const existing = await readStoredPasscode(idToken);
       if (!existing) {
         return NextResponse.json({ ok: true, lockEnabled: false, unlocked: true });
       }
@@ -172,14 +174,14 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const ok = await verifyAdminPasscode(currentPassword);
+      const ok = await verifyAdminPasscode(currentPassword, idToken);
       if (!ok) {
         recordUnlockFailure(rateKey);
         return NextResponse.json({ error: 'Current passcode is incorrect.' }, { status: 401 });
       }
 
       clearUnlockFailures(rateKey);
-      await deleteStoredPasscode();
+      await deleteStoredPasscode(idToken);
       return NextResponse.json({
         ok: true,
         lockEnabled: false,

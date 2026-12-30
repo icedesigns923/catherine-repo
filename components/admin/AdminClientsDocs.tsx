@@ -18,6 +18,8 @@ import { Upload, Loader2, Check, FileText } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
 import { recordAuditLog } from '@/lib/audit';
+import { uploadClientDocument, deleteStoredFile } from '@/lib/storage-files';
+import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 
 const PAGE_SIZE = 50;
@@ -218,35 +220,30 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
     setErrorMsg('');
     setNotice('');
     try {
-      const idToken = await user.getIdToken();
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('scope', 'client_documents');
-      const res = await fetch('/api/files', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${idToken}` },
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Upload failed.');
-
       const docId = `cdoc_${Date.now()}`;
-      await setDoc(doc(db, 'client_documents', docId), {
-        clientId: String(targetClient.id),
-        clientUserId: String(targetClient.userId),
-        title: (docMeta.title || file.name).slice(0, 180),
-        description: docMeta.description.slice(0, 1000),
-        category: docMeta.category,
-        fileName: data.fileName,
-        mimeType: data.mimeType,
-        sizeBytes: data.sizeBytes,
-        storagePath: data.storagePath,
-        downloadUrl: `/api/files?scope=client_documents&docId=${docId}`,
-        visibility: docMeta.visibility,
-        uploadedBy: user.uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+      const data = await uploadClientDocument(file, String(targetClient.userId), docId).catch((err) => { throw stageError('Storage upload failed', err); });
+      try {
+        await setDoc(doc(db, 'client_documents', docId), {
+          clientId: String(targetClient.id),
+          clientUserId: String(targetClient.userId),
+          title: (docMeta.title || file.name).slice(0, 180),
+          description: docMeta.description.slice(0, 1000),
+          category: docMeta.category,
+          fileName: data.fileName,
+          mimeType: data.mimeType,
+          sizeBytes: data.sizeBytes,
+          storagePath: data.storagePath,
+          downloadUrl: '',
+          visibility: docMeta.visibility,
+          uploadedBy: user.uid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        console.error('[client-doc-upload] Firestore record failed:', err);
+        await deleteStoredFile(data.storagePath);
+        throw stageError('File reached storage, but saving its client-document record in Firestore failed (stored file cleanup was attempted; check Firestore rules are published to the named database)', err);
+      }
 
       await recordAuditLog({
         actorId: user.uid,
@@ -261,7 +258,8 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
       setNotice('Private client document uploaded and restricted strictly to that client.');
       await loadAll();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Document upload failed.');
+      console.error('[client-doc-upload] failed:', err);
+      setErrorMsg(describeClientError(err, 'Document upload failed for an unknown reason.'));
     } finally {
       setSaving(false);
       e.target.value = '';

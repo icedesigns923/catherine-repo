@@ -1,13 +1,19 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import firebaseConfig from '@/firebase-applet-config.json';
 
 const BOOTSTRAPPED_ADMIN_EMAILS = new Set([
   'icedigitalhub.com@gmail.com',
   'bizbooste@gmail.com',
 ]);
-const PASSCODE_FILE = path.resolve(process.cwd(), '.data', 'admin-passcode.json');
+// Phase 2: the passcode hash lives in Firestore at admin_lock/passcode,
+// not on the web server's local disk (.data/), which is wiped on
+// redeploy. firestore.rules restricts that document to admins only,
+// so every read/write below uses the signed-in admin's own ID token.
+// Consequence: a Firestore-stored passcode can only gate admins;
+// staff cannot read the hash to verify against. The ADMIN_PASSWORD
+// environment option still gates all staff, as before. The passcode
+// remains a UI screen-lock either way (Phase 3 decides its future).
+const PASSCODE_DOC_PATH = 'admin_lock/passcode';
 const UNLOCK_TTL_MS = 8 * 60 * 60 * 1000; // 8 hours
 const RATE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const MAX_FAILED_ATTEMPTS = 5;
@@ -59,21 +65,31 @@ export function getEnvAdminPassword(): string {
   return (process.env.ADMIN_PASSWORD || '').trim();
 }
 
-export async function readStoredPasscode(): Promise<StoredPasscodeRecord | null> {
+function passcodeDocUrl(): string {
+  return `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${firebaseConfig.firestoreDatabaseId}/documents/${PASSCODE_DOC_PATH}`;
+}
+
+export async function readStoredPasscode(idToken: string): Promise<StoredPasscodeRecord | null> {
   try {
-    const raw = await fs.readFile(PASSCODE_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<StoredPasscodeRecord>;
+    const res = await fetch(passcodeDocUrl(), {
+      headers: { Authorization: `Bearer ${idToken}` },
+    });
+    if (!res.ok) return null;
+    const doc = await res.json();
+    const fields = doc?.fields;
+    const salt = fields?.salt?.stringValue;
+    const hash = fields?.hash?.stringValue;
     if (
-      typeof parsed?.salt === 'string' &&
-      /^[a-f0-9]+$/i.test(parsed.salt) &&
-      typeof parsed?.hash === 'string' &&
-      /^[a-f0-9]+$/i.test(parsed.hash)
+      typeof salt === 'string' &&
+      /^[a-f0-9]+$/i.test(salt) &&
+      typeof hash === 'string' &&
+      /^[a-f0-9]+$/i.test(hash)
     ) {
       return {
-        salt: parsed.salt,
-        hash: parsed.hash,
-        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '',
-        updatedBy: typeof parsed.updatedBy === 'string' ? parsed.updatedBy : '',
+        salt,
+        hash,
+        updatedAt: typeof fields?.updatedAt?.stringValue === 'string' ? fields.updatedAt.stringValue : '',
+        updatedBy: typeof fields?.updatedBy?.stringValue === 'string' ? fields.updatedBy.stringValue : '',
       };
     }
     return null;
@@ -82,7 +98,11 @@ export async function readStoredPasscode(): Promise<StoredPasscodeRecord | null>
   }
 }
 
-export async function writeStoredPasscode(password: string, actorEmail: string): Promise<void> {
+export async function writeStoredPasscode(
+  password: string,
+  actorEmail: string,
+  idToken: string,
+): Promise<void> {
   const salt = crypto.randomBytes(16);
   const derived = crypto.scryptSync(password, salt, 64);
   const payload: StoredPasscodeRecord = {
@@ -91,17 +111,45 @@ export async function writeStoredPasscode(password: string, actorEmail: string):
     updatedAt: new Date().toISOString(),
     updatedBy: actorEmail.slice(0, 180),
   };
-  await fs.mkdir(path.dirname(PASSCODE_FILE), { recursive: true, mode: 0o700 });
-  const tempPath = `${PASSCODE_FILE}.${crypto.randomUUID()}.tmp`;
-  await fs.writeFile(tempPath, JSON.stringify(payload, null, 2), { mode: 0o600 });
-  await fs.rename(tempPath, PASSCODE_FILE);
+  const mask = ['salt', 'hash', 'updatedAt', 'updatedBy']
+    .map((f) => `updateMask.fieldPaths=${f}`)
+    .join('&');
+  const res = await fetch(`${passcodeDocUrl()}?${mask}`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: `Bearer ${idToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      fields: {
+        salt: { stringValue: payload.salt },
+        hash: { stringValue: payload.hash },
+        updatedAt: { stringValue: payload.updatedAt },
+        updatedBy: { stringValue: payload.updatedBy },
+      },
+    }),
+  });
+  if (!res.ok) {
+    throw new Error(
+      'Could not save the passcode. Only a bootstrapped admin or an admins-collection admin can manage it, and the updated firestore.rules must be deployed.',
+    );
+  }
 }
 
-export async function deleteStoredPasscode(): Promise<void> {
-  await fs.rm(PASSCODE_FILE, { force: true });
+export async function deleteStoredPasscode(idToken: string): Promise<void> {
+  const res = await fetch(passcodeDocUrl(), {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (!res.ok && res.status !== 404) {
+    throw new Error('Could not remove the stored passcode.');
+  }
 }
 
-export async function verifyAdminPasscode(submittedPassword: string): Promise<boolean> {
+export async function verifyAdminPasscode(
+  submittedPassword: string,
+  idToken: string,
+): Promise<boolean> {
   const envPassword = getEnvAdminPassword();
   if (envPassword.length > 0) {
     const submittedDigest = crypto.createHash('sha256').update(submittedPassword, 'utf8').digest();
@@ -109,7 +157,7 @@ export async function verifyAdminPasscode(submittedPassword: string): Promise<bo
     return crypto.timingSafeEqual(submittedDigest, expectedDigest);
   }
 
-  const stored = await readStoredPasscode();
+  const stored = await readStoredPasscode(idToken);
   if (!stored) return false;
   const expectedBuf = Buffer.from(stored.hash, 'hex');
   const derivedBuf = crypto.scryptSync(submittedPassword, Buffer.from(stored.salt, 'hex'), 64);
