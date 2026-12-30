@@ -55,6 +55,13 @@ function configErrorResponse(err: unknown): NextResponse | null {
 // to fix, upstream failures name the Supabase status and message. The
 // old generic "File upload failed. Please try again." hid both, which
 // made a wrong key/bucket indistinguishable from a network fault.
+function rejectionResponse(action: string, error: string, status: number): NextResponse {
+  // Early auth/validation rejections previously returned JSON without a
+  // server log, so Vercel showed nothing for a failed upload.
+  console.error(`[api/files] ${action} rejected (${status}): ${error}`);
+  return NextResponse.json({ error }, { status });
+}
+
 function failureResponse(action: string, err: unknown): NextResponse {
   console.error(`[api/files] ${action} failed:`, err);
   const config = configErrorResponse(err);
@@ -102,30 +109,27 @@ export async function POST(req: NextRequest) {
     const idToken = getBearerToken(req);
     const caller = await verifyCallerFirebaseIdentity(idToken);
     if (!caller) {
-      return NextResponse.json({ error: 'Authentication required.' }, { status: 401 });
+      return rejectionResponse('upload', 'Authentication required.', 401);
     }
     if (!caller.isStaff) {
-      return NextResponse.json({ error: 'Staff or administrator permission required.' }, { status: 403 });
+      return rejectionResponse('upload', 'Staff or administrator permission required.', 403);
     }
 
     const form = await req.formData().catch(() => null);
     if (!form) {
-      return NextResponse.json({ error: 'Invalid upload request.' }, { status: 400 });
+      return rejectionResponse('upload', 'Invalid upload request.', 400);
     }
     const file = form.get('file');
     const kind = String(form.get('kind') || '');
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: 'No file was uploaded.' }, { status: 400 });
+      return rejectionResponse('upload', 'No file was uploaded.', 400);
     }
     if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
-      return NextResponse.json({ error: 'File must be between 1 byte and 5 MB.' }, { status: 400 });
+      return rejectionResponse('upload', 'File must be between 1 byte and 5 MB.', 400);
     }
     const ext = ALLOWED_MIME_EXTENSIONS[file.type];
     if (!ext) {
-      return NextResponse.json(
-        { error: 'Unsupported file type. Allowed: PDF, PNG, JPG, WEBP, CSV, XLSX, DOCX.' },
-        { status: 400 },
-      );
+return rejectionResponse('upload', 'Unsupported file type. Allowed: PDF, PNG, JPG, WEBP, CSV, XLSX, DOCX.', 400);
     }
 
     let storagePath: string;
@@ -133,25 +137,22 @@ export async function POST(req: NextRequest) {
       const clientUserId = String(form.get('clientUserId') || '');
       const docId = String(form.get('docId') || '');
       if (!isValidIdSegment(clientUserId) || !isValidIdSegment(docId)) {
-        return NextResponse.json({ error: 'Invalid client or document reference.' }, { status: 400 });
+        return rejectionResponse('upload', 'Invalid client or document reference.', 400);
       }
       storagePath = `client-documents/${clientUserId}/${docId}/${crypto.randomUUID()}${ext}`;
     } else if (kind === 'media') {
       const mediaId = String(form.get('mediaId') || '');
       if (!isValidIdSegment(mediaId)) {
-        return NextResponse.json({ error: 'Invalid media reference.' }, { status: 400 });
+        return rejectionResponse('upload', 'Invalid media reference.', 400);
       }
       storagePath = `media/${mediaId}/${crypto.randomUUID()}${ext}`;
     } else {
-      return NextResponse.json({ error: 'Unsupported upload kind.' }, { status: 400 });
+      return rejectionResponse('upload', 'Unsupported upload kind.', 400);
     }
 
     const bytes = await file.arrayBuffer();
     if (!contentMatchesDeclaredType(new Uint8Array(bytes), file.type)) {
-      return NextResponse.json(
-        { error: 'File contents do not match the declared file type.' },
-        { status: 400 },
-      );
+return rejectionResponse('upload', 'File contents do not match the declared file type.', 400);
     }
 
     await uploadToSupabaseStorage(storagePath, bytes, file.type);

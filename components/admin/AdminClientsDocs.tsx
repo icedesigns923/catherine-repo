@@ -19,6 +19,7 @@ import { db } from '@/lib/firebase';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
 import { recordAuditLog } from '@/lib/audit';
 import { uploadClientDocument, deleteStoredFile } from '@/lib/storage-files';
+import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 
 const PAGE_SIZE = 50;
@@ -220,7 +221,7 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
     setNotice('');
     try {
       const docId = `cdoc_${Date.now()}`;
-      const data = await uploadClientDocument(file, String(targetClient.userId), docId);
+      const data = await uploadClientDocument(file, String(targetClient.userId), docId).catch((err) => { throw stageError('Storage upload failed', err); });
       try {
         await setDoc(doc(db, 'client_documents', docId), {
           clientId: String(targetClient.id),
@@ -239,8 +240,9 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
+        console.error('[client-doc-upload] Firestore record failed:', err);
         await deleteStoredFile(data.storagePath);
-        throw err;
+        throw stageError('File reached storage, but saving its client-document record in Firestore failed (stored file cleanup was attempted; check Firestore rules are published to the named database)', err);
       }
 
       await recordAuditLog({
@@ -256,7 +258,8 @@ export function AdminClientsDocs({ mode }: { mode: 'clients' | 'appointments' })
       setNotice('Private client document uploaded and restricted strictly to that client.');
       await loadAll();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Document upload failed.');
+      console.error('[client-doc-upload] failed:', err);
+      setErrorMsg(describeClientError(err, 'Document upload failed for an unknown reason.'));
     } finally {
       setSaving(false);
       e.target.value = '';

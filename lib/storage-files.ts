@@ -1,6 +1,7 @@
 'use client';
 
 import { auth } from '@/lib/firebase';
+import { describeClientError } from '@/lib/client-errors';
 import {
   ALLOWED_MIME_EXTENSIONS,
   MAX_FILE_BYTES,
@@ -36,16 +37,23 @@ async function authHeaders(): Promise<Record<string, string>> {
   if (!user) {
     throw new Error('Please sign in again to continue.');
   }
-  const idToken = await user.getIdToken();
-  return { Authorization: `Bearer ${idToken}` };
+  try {
+    const idToken = await user.getIdToken();
+    return { Authorization: `Bearer ${idToken}` };
+  } catch (err) {
+    throw new Error(`Could not get a fresh sign-in token: ${describeClientError(err, 'unknown error')}`);
+  }
 }
 
 async function errorFromResponse(res: Response, fallback: string): Promise<Error> {
-  const data = await res.json().catch(() => null);
+  const text = await res.text().catch(() => '');
+  let data: { error?: unknown } | null = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = null; }
+  const detail = text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
   const message =
     data && typeof data.error === 'string'
-      ? data.error
-      : `${fallback} (HTTP ${res.status})`;
+      ? `${data.error} (HTTP ${res.status})`
+      : `${fallback} Server returned HTTP ${res.status}${detail ? `: ${detail}` : ' with no error detail.'}`;
   return new Error(message);
 }
 
@@ -59,15 +67,22 @@ async function uploadViaApi(
   for (const [key, value] of Object.entries(fields)) {
     form.set(key, value);
   }
-  const res = await fetch('/api/files', {
-    method: 'POST',
-    headers: await authHeaders(),
-    body: form,
-  });
-  if (!res.ok) {
-    throw await errorFromResponse(res, 'File upload failed. Please try again.');
+  let res: Response;
+  try {
+    res = await fetch('/api/files', {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: form,
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the file-upload server: ${describeClientError(err, 'network error')}`);
   }
-  const data = await res.json();
+  if (!res.ok) {
+    throw await errorFromResponse(res, 'File upload failed.');
+  }
+  const data = await res.json().catch(() => {
+    throw new Error(`File upload server returned HTTP ${res.status} but an unreadable response.`);
+  });
   return {
     storagePath: String(data.storagePath),
     fileName: String(data.fileName || file.name.slice(0, 200)),

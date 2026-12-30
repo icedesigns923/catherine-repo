@@ -20,6 +20,7 @@ import { db } from '@/lib/firebase';
 import { CATEGORIES_SEED, SERVICES_DATA } from '@/lib/content';
 import { recordAuditLog } from '@/lib/audit';
 import { uploadMediaFile, deleteStoredFile } from '@/lib/storage-files';
+import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 
 function makeDocId(prefix: string): string {
@@ -585,7 +586,9 @@ export function AdminContentManager({
       let uploadedCount = 0;
       for (const file of Array.from(files)) {
         const mediaId = `media_${Date.now()}_${uploadedCount}`;
-        const data = await uploadMediaFile(file, mediaId);
+        const data = await uploadMediaFile(file, mediaId).catch((err) => {
+          throw stageError('Storage upload failed', err);
+        });
         try {
           await setDoc(doc(db, 'media', mediaId), {
             title: file.name.slice(0, 160),
@@ -598,8 +601,12 @@ export function AdminContentManager({
             createdAt: serverTimestamp(),
           });
         } catch (err) {
+          console.error('[media-upload] Firestore media record failed:', err);
           await deleteStoredFile(data.storagePath);
-          throw err;
+          throw stageError(
+            'File reached storage, but saving its Media Library record in Firestore failed (stored file cleanup was attempted; check Firestore rules are published to the named database)',
+            err,
+          );
         }
         uploadedCount += 1;
       }
@@ -607,7 +614,8 @@ export function AdminContentManager({
       setNotice(`${uploadedCount} file(s) uploaded with validation.`);
       await loadData();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Upload failed.');
+      console.error('[media-upload] failed:', err);
+      setErrorMsg(describeClientError(err, 'Upload failed for an unknown reason.'));
     } finally {
       setSaving(false);
       e.target.value = '';
