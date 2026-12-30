@@ -280,7 +280,8 @@ export async function verifyCallerFirebaseIdentity(
       const role = userDoc?.fields?.role?.stringValue;
       const status = userDoc?.fields?.status?.stringValue;
       if ((role === 'admin' || role === 'staff') && status === 'active') {
-        isAdmin = role === 'admin';
+        // Align with firestore.rules: users.role alone never grants admin;
+        // admin requires a bootstrapped email or an admins/{uid} marker.
         isStaff = true;
       }
     }
