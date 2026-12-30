@@ -279,7 +279,7 @@ export default async function ServiceDetailPage({
               <RevealSection fast className="glass-subtle rounded-2xl p-6 lg:p-8">
                 <h2 className="text-xl font-bold text-[#042F5E]">How ICE Delivers This Engagement</h2>
                 <p className="mt-3 text-sm text-slate-600 leading-relaxed">
-                  Every implementation is tailored to your current sales, inventory, and accounting routines. Request a discovery consultation using the form on this page so our team can prepare a practical rollout plan for your business.
+                  Every implementation is tailored to your current sales, inventory, and accounting routines. Request a discovery consultation using the form on this page so ICE can prepare a practical rollout plan for your business.
                 </p>
               </RevealSection>
             )}
@@ -289,7 +289,7 @@ export default async function ServiceDetailPage({
             <div id="service-enquiry" className="glass-panel rounded-2xl p-6">
               <h2 className="text-lg font-bold text-[#042F5E]">Request a Service Consultation</h2>
               <p className="mt-1 text-xs text-slate-600 mb-5">
-                Tell us about your current workflow and we will schedule a discovery session.
+                Tell us about your current workflow and we will schedule a discovery session. Scope and fee are confirmed after discovery; no standard price is published for this service.
               </p>
               <ConsultationForm
                 defaultService={service.title}

@@ -23,6 +23,7 @@ import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
 import {
   DEFAULT_SITE_SETTINGS,
   LEGACY_DEFAULT_ABOUT_STORY,
+  LEGACY_DEFAULT_ABOUT_STORY_V2,
   LEGACY_DEFAULT_HERO_COPY,
   LEGACY_DEFAULT_HERO_COPY_V2,
   LEGACY_DEFAULT_HERO_HEADLINE,
@@ -91,7 +92,7 @@ function mergeSiteSettings(d: Partial<SiteSettingsData> | Record<string, unknown
         : DEFAULT_SITE_SETTINGS.secondaryCtaLabel,
     aboutStory: resolveSiteSettingString(
       d.aboutStory,
-      [LEGACY_DEFAULT_ABOUT_STORY],
+      [LEGACY_DEFAULT_ABOUT_STORY, LEGACY_DEFAULT_ABOUT_STORY_V2],
       DEFAULT_SITE_SETTINGS.aboutStory,
     ),
     approvedTestimonialsJson:
