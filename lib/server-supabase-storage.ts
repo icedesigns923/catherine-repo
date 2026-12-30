@@ -1,12 +1,13 @@
 import firebaseConfig from '@/firebase-applet-config.json';
 import {
   describeStorageConfigProblem,
+  storageAuthHeaders,
   upstreamErrorMessage,
 } from '@/lib/storage-errors';
 
 // Server-only Supabase Storage access for the private `ice-files` bucket.
 //
-// The service_role key bypasses Supabase row-level security entirely, so
+// The secret/service_role key bypasses Supabase row-level security entirely, so
 // it must only ever live in server environment variables
 // (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY in the hosting provider).
 // Never prefix it with NEXT_PUBLIC_, never commit it, never send it to
@@ -81,10 +82,10 @@ function objectUrl(config: SupabaseStorageConfig, storagePath: string): string {
 }
 
 function authHeaders(config: SupabaseStorageConfig): Record<string, string> {
-  return {
-    Authorization: `Bearer ${config.serviceRoleKey}`,
-    apikey: config.serviceRoleKey,
-  };
+  // sb_secret_ keys go on `apikey` only (not JWTs — Bearer makes
+  // Storage reject with "JWS Protected Header is invalid"); legacy
+  // service_role JWTs go on both. See storageAuthHeaders.
+  return storageAuthHeaders(config.serviceRoleKey);
 }
 
 export async function uploadToSupabaseStorage(

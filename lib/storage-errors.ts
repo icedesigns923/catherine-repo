@@ -33,6 +33,9 @@ export function describeStorageConfigProblem(
   if (key.startsWith('sb_publishable_')) {
     return 'SUPABASE_SERVICE_ROLE_KEY holds a publishable (public) key. Paste the secret/service_role key from Supabase Settings → API instead.';
   }
+  if (/^bearer\s/i.test(key) || /^["']/.test(key) || /\s/.test(key)) {
+    return 'SUPABASE_SERVICE_ROLE_KEY should be the plain key only — remove any "Bearer " prefix, surrounding quotes or spaces when pasting it.';
+  }
   // Legacy Supabase keys are JWTs whose payload carries a role claim.
   const parts = key.split('.');
   if (parts.length === 3) {
@@ -48,6 +51,25 @@ export function describeStorageConfigProblem(
     }
   }
   return null;
+}
+
+// Headers for a Supabase Storage request, by key type. The new secret
+// keys (sb_secret_...) are not JWTs: sending one as
+// `Authorization: Bearer ...` makes Storage try to parse it as a JWS
+// and reject the request with 400 "JWS Protected Header is invalid"
+// (seen in Catherine's preview upload, 2026-12-30). Supabase's own
+// migration guide says send publishable/secret keys on the `apikey`
+// header only. Legacy service_role keys ARE JWTs and Storage expects
+// them on both headers, so those keep the old pair.
+export function storageAuthHeaders(key: string): Record<string, string> {
+  const trimmed = (key || '').trim();
+  if (trimmed.startsWith('sb_secret_') || trimmed.startsWith('sb_publishable_')) {
+    return { apikey: trimmed };
+  }
+  return {
+    Authorization: `Bearer ${trimmed}`,
+    apikey: trimmed,
+  };
 }
 
 // Extract a short, safe message from a Supabase Storage error body.
@@ -80,6 +102,9 @@ export function describeUpstreamFailure(
   const detail = message ? ` (${message})` : '';
   if (status === 0) {
     return `File ${action} failed: the server could not reach Supabase Storage${detail}. Check SUPABASE_URL in the hosting environment variables.`;
+  }
+  if (/jws|invalid jwt/i.test(message)) {
+    return `File ${action} failed: Supabase Storage rejected the API key format${detail}. SUPABASE_SERVICE_ROLE_KEY should be the plain secret (sb_secret_...) or legacy service_role key from Supabase Settings → API, with no "Bearer " prefix or quotes.`;
   }
   return `File ${action} failed: Supabase Storage returned ${status}${detail}. Check SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY and that the private ice-files bucket exists in that Supabase project.`;
 }
