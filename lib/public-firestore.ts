@@ -13,6 +13,7 @@ import { ServiceSlug } from '@/lib/routes';
 import {
   DEFAULT_SITE_SETTINGS,
   LEGACY_DEFAULT_ABOUT_STORY,
+  LEGACY_DEFAULT_ABOUT_STORY_V2,
   LEGACY_DEFAULT_HERO_COPY,
   LEGACY_DEFAULT_HERO_COPY_V2,
   LEGACY_DEFAULT_HERO_HEADLINE,
@@ -141,7 +142,7 @@ async function checkSiteSettingsDoc(): Promise<{ exists: boolean; data: Partial<
         secondaryCtaLabel: readString(f, 'secondaryCtaLabel'),
         aboutStory: resolveSiteSettingString(
           readString(f, 'aboutStory'),
-          [LEGACY_DEFAULT_ABOUT_STORY],
+          [LEGACY_DEFAULT_ABOUT_STORY, LEGACY_DEFAULT_ABOUT_STORY_V2],
           DEFAULT_SITE_SETTINGS.aboutStory,
         ),
         approvedTestimonialsJson: readString(f, 'approvedTestimonialsJson', '[]'),

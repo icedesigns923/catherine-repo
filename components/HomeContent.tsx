@@ -58,27 +58,6 @@ const CREDIBILITY_POINTS = [
   },
 ] as const;
 
-const ILLUSTRATIVE_SCENARIOS = [
-  {
-    label: 'Illustrative Scenario · Juice Producer',
-    title: 'Connecting bottle issues to batch yield',
-    detail:
-      'Before setup, raw fruit, sugar, and empty PET bottles were drawn informally from the store. Implementing signed batch requisitions and yield logs clarifies unit cost per bottle and flags excess cap/label waste immediately.',
-  },
-  {
-    label: 'Illustrative Scenario · Multi-Outlet Restaurant',
-    title: 'Reconciling POS, transfers & kitchen stock',
-    detail:
-      'Separating shift-close POS batch reports from next-morning bank credit checks stops uncredited transfers from going unnoticed, while weekly kitchen cycle counts surface portion drift early.',
-  },
-  {
-    label: 'Illustrative Scenario · FMCG Distributor',
-    title: 'Replacing owner memory with credit & reorder controls',
-    detail:
-      'Cleaning the master SKU list, setting customer credit limits, and running Monday receivable ageing reviews lets supervisors manage daily dispatch without waiting on the founder.',
-  },
-] as const;
-
 /** Shared glass card recipe for light sections. */
 const GLASS_CARD = 'glass-panel glass-interactive glass-spotlight w-full rounded-2xl';
 
@@ -527,63 +506,41 @@ export function HomeContent({
         </div>
       </section>
 
-      {/* 8. Client Feedback / Illustrative SME Scenarios */}
-      <section
-        id="portfolio"
-        className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-[#F3F6F9] border-b border-slate-200/70"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <SectionHeaderReveal className="max-w-2xl">
-            <Eyebrow>
-              {approvedTestimonials.length > 0 ? 'Client Feedback' : 'Illustrative SME Scenarios'}
-            </Eyebrow>
-            <h2 className="ice-seq-title mt-3 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#042F5E]">
-              {approvedTestimonials.length > 0
-                ? 'What approved client partners say about working with ICE'
-                : 'How structured systems resolve common SME bottlenecks'}
-            </h2>
-            {approvedTestimonials.length === 0 && (
-              <p className="ice-seq-copy mt-2 text-xs text-slate-600">
-                Illustrative operational examples shown below. Verified client testimonials are published only after formal client approval in Admin Settings.
-              </p>
-            )}
-          </SectionHeaderReveal>
-
-          <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-            {approvedTestimonials.length > 0
-              ? approvedTestimonials.map((t) => (
-                  <StaggerItem key={t.id} className="flex">
-                    <div className={`${GLASS_CARD} p-6 flex flex-col justify-between`}>
-                      <div>
-                        <span className="inline-flex items-center justify-center w-9 h-9 mb-4 rounded-xl bg-gradient-to-br from-[#0CA42D]/15 to-[#38BDF8]/10 ring-1 ring-inset ring-[#0CA42D]/20">
-                          <Quote className="w-4 h-4 text-[#0CA42D]" />
-                        </span>
-                        <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
-                      </div>
-                      <div className="mt-5 pt-4 border-t border-[#042F5E]/8">
-                        <p className="text-sm font-bold text-[#042F5E]">{t.authorName}</p>
-                        <p className="text-xs text-slate-500">
-                          {t.role} · {t.organization}
-                        </p>
-                        {t.outcome && (
-                          <p className="mt-1.5 text-xs font-semibold text-[#0A8F27]">{t.outcome}</p>
-                        )}
-                      </div>
+      {/* 8. Approved client feedback only — no illustrative scenarios */}
+      {approvedTestimonials.length > 0 && (
+        <section
+          id="portfolio"
+          className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-[#F3F6F9] border-b border-slate-200/70"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeaderReveal className="max-w-2xl">
+              <Eyebrow>Client Feedback</Eyebrow>
+              <h2 className="ice-seq-title mt-3 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#042F5E]">
+                What approved client partners say about working with ICE
+              </h2>
+            </SectionHeaderReveal>
+            <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {approvedTestimonials.map((t) => (
+                <StaggerItem key={t.id} className="flex">
+                  <div className={`${GLASS_CARD} p-6 flex flex-col justify-between`}>
+                    <div>
+                      <span className="inline-flex items-center justify-center w-9 h-9 mb-4 rounded-xl bg-gradient-to-br from-[#0CA42D]/15 to-[#38BDF8]/10 ring-1 ring-inset ring-[#0CA42D]/20">
+                        <Quote className="w-4 h-4 text-[#0CA42D]" />
+                      </span>
+                      <p className="text-sm text-slate-700 leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                     </div>
-                  </StaggerItem>
-                ))
-              : ILLUSTRATIVE_SCENARIOS.map((scenario) => (
-                  <StaggerItem key={scenario.title} className="flex">
-                    <div className={`${GLASS_CARD} p-6`}>
-                      <p className="text-xs font-semibold text-[#0A8F27]">{scenario.label}</p>
-                      <h3 className="mt-2 text-base font-bold text-[#042F5E]">{scenario.title}</h3>
-                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">{scenario.detail}</p>
+                    <div className="mt-5 pt-4 border-t border-[#042F5E]/8">
+                      <p className="text-sm font-bold text-[#042F5E]">{t.authorName}</p>
+                      <p className="text-xs text-slate-500">{t.role} · {t.organization}</p>
+                      {t.outcome && <p className="mt-1.5 text-xs font-semibold text-[#0A8F27]">{t.outcome}</p>}
                     </div>
-                  </StaggerItem>
-                ))}
-          </StaggerGrid>
-        </div>
-      </section>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+          </div>
+        </section>
+      )}
 
       {/* 9. Final Aurora Consultation Banner */}
       <section className="ice-ambient py-18 lg:py-24 bg-white">

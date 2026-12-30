@@ -20,7 +20,7 @@ export function ContactContent() {
               <span>Contact Us</span>
             </div>
             <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Speak with the ICE Digital Services team.
+              Speak with ICE Digital Services.
             </h1>
           </HeroFade>
           <HeroFade delayStep={1}>
@@ -36,7 +36,7 @@ export function ContactContent() {
           <RevealSection className="lg:col-span-7 glass-panel rounded-2xl p-6 sm:p-8">
             <h2 className="text-xl font-bold text-[#042F5E] mb-1">Send an Enquiry</h2>
             <p className="text-xs text-slate-500 mb-6">
-              Submissions are saved directly to our team inbox for prompt follow-up.
+              Submissions are saved for follow-up.
             </p>
             <ConsultationForm
               showPreferredDate={false}
@@ -48,7 +48,7 @@ export function ContactContent() {
           <RevealSection delay={0.12} className="lg:col-span-5 space-y-6">
             <WhatsAppCallBar prefillMessage="Hello ICE Digital Services, I have an enquiry about your SME business systems services." />
 
-            {siteSettings.officeLocation ? (
+            {siteSettings.officeLocation && (
               <div className="glass-panel rounded-2xl p-6">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#0CA42D] shrink-0 mt-0.5" />
@@ -59,13 +59,6 @@ export function ContactContent() {
                     </p>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div className="glass-panel rounded-2xl p-6 text-xs text-slate-600">
-                <p className="font-semibold text-[#042F5E]">Office Address</p>
-                <p className="mt-1">
-                  Office address will appear here once supplied and verified by ICE Digital Services in Admin Contact Settings.
-                </p>
               </div>
             )}
           </RevealSection>

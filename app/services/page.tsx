@@ -46,7 +46,7 @@ export default async function ServicesOverviewPage() {
           </HeroFade>
           <HeroFade delayStep={1}>
             <p className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-              Every engagement starts with how your business actually operates today—combining financial controls, physical stock discipline, clear SOPs, and fit-for-purpose software.
+              Every engagement starts with how your business actually operates today—combining financial controls, physical stock discipline, clear SOPs, and fit-for-purpose software. Scope and fee are confirmed after discovery; no standard prices are published.
             </p>
           </HeroFade>
         </div>

@@ -52,7 +52,7 @@ export function AboutContent() {
           >
             <SafeImage
               src="/images/service_finance_review_1796765481151.jpg"
-              alt="ICE Digital Services advisory team reviewing financial and operational controls"
+              alt="Reviewing financial and operational controls"
               fill
               priority
               className="object-cover"
@@ -88,7 +88,7 @@ export function AboutContent() {
               </div>
               <h2 className="mt-4 text-xl font-bold text-[#042F5E]">Customised Tech &amp; Staff Training</h2>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Combining practical business tools and AI-assisted development, we customise digital systems around your workflows, train every team role, and provide ongoing support.
+                Combining practical business tools and AI-assisted development, we customise digital systems around your workflows, train staff in each role, and provide ongoing support.
               </p>
             </div>
           </StaggerItem>
@@ -135,9 +135,9 @@ export function AboutContent() {
           </RevealSection>
 
           <RevealSection delay={0.12} className="lg:col-span-6 glass-subtle rounded-2xl p-6 lg:p-8">
-            <h2 className="text-xl font-bold text-[#042F5E]">Leadership & Team Profile</h2>
+            <h2 className="text-xl font-bold text-[#042F5E]">Founder-Led in Lagos</h2>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Approved team biographies, verified practice credentials, and office location details are maintained directly by ICE leadership in Admin Settings and published once verified for release.
+              Catherine Eziamaka Igboanugo leads ICE Digital Services. Her evidence base is operations and records work, business analysis, and product and project management—applied to practical systems for Nigerian SMEs. Scope and fee for every engagement are confirmed after discovery; no standard prices are published.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -163,7 +163,7 @@ export function AboutContent() {
       <section className="ice-ambient py-14 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeaderReveal>
-            <h2 className="ice-seq-title text-2xl font-bold text-[#042F5E]">Our Delivery Methodology</h2>
+            <h2 className="ice-seq-title text-2xl font-bold text-[#042F5E]">Delivery Methodology</h2>
           </SectionHeaderReveal>
           <StaggerGrid className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {PROCESS_STEPS.map((step) => (

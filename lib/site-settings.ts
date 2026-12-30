@@ -32,6 +32,8 @@ export const LEGACY_DEFAULT_HERO_COPY_V2 =
   'We help Nigerian businesses organise their finances, control inventory, improve operations and implement the right business technology to grow with confidence.';
 export const LEGACY_DEFAULT_ABOUT_STORY =
   'ICE Digital Services is a Nigerian business systems and digital solutions partner. Rather than simply installing software and walking away, we work directly with founders, finance clerks, storekeepers, and production leads to build practical bookkeeping routines, reliable physical stock controls, clear batch costing, and sustainable daily procedures.';
+export const LEGACY_DEFAULT_ABOUT_STORY_V2 =
+  'ICE Digital Services is an AI-powered business systems and digital solutions partner for small and medium-sized businesses. We combine operational understanding, practical technology and AI-assisted development to design, customise and implement digital systems built around how each client actually operates—improving recordkeeping, accountability, staff training and ongoing support.';
 
 export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   businessPhone: process.env.NEXT_PUBLIC_BUSINESS_PHONE || '',
@@ -45,7 +47,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   primaryCtaLabel: 'Book a Consultation',
   secondaryCtaLabel: 'Explore Our Services',
   aboutStory:
-    'ICE Digital Services is an AI-powered business systems and digital solutions partner for small and medium-sized businesses. We combine operational understanding, practical technology and AI-assisted development to design, customise and implement digital systems built around how each client actually operates—improving recordkeeping, accountability, staff training and ongoing support.',
+    'ICE Digital Services is founder-led by Catherine Eziamaka Igboanugo in Lagos, Nigeria. Catherine works as a Business Operations and Records Officer and brings a background in business analysis and product and project management. Building as a record keeper to remove workbook stress, she customises systems around how a business actually operates—its records, stock, sales, approvals and daily routines—rather than forcing the business into generic software.',
   approvedTestimonialsJson: '[]',
 };
 
@@ -69,6 +71,7 @@ export function parseTestimonials(jsonStr: string): ApprovedTestimonial[] {
       return parsed.filter(
         (item) =>
           item &&
+          item.isIllustrative !== true &&
           typeof item.quote === 'string' &&
           typeof item.authorName === 'string' &&
           typeof item.organization === 'string',
