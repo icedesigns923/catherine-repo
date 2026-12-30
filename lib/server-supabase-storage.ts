@@ -1,4 +1,8 @@
 import firebaseConfig from '@/firebase-applet-config.json';
+import {
+  describeStorageConfigProblem,
+  upstreamErrorMessage,
+} from '@/lib/storage-errors';
 
 // Server-only Supabase Storage access for the private `ice-files` bucket.
 //
@@ -18,11 +22,41 @@ import firebaseConfig from '@/firebase-applet-config.json';
 export const SUPABASE_BUCKET = 'ice-files';
 
 export class StorageConfigError extends Error {
-  constructor() {
+  constructor(message?: string) {
     super(
-      'File storage is not configured on the server. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the hosting environment variables.',
+      message ||
+        'File storage is not configured on the server. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in the hosting environment variables.',
     );
     this.name = 'StorageConfigError';
+  }
+}
+
+// A non-config failure from Supabase Storage itself (wrong project,
+// missing bucket, rejected key, network). Carries the upstream status
+// and Supabase's own short message so the route can show Catherine the
+// real cause instead of a generic failure. Never carries the key.
+export class StorageUpstreamError extends Error {
+  readonly status: number;
+  readonly upstreamMessage: string;
+  constructor(status: number, upstreamMessage: string) {
+    super(`Supabase Storage request failed with status ${status}. ${upstreamMessage}`.trim());
+    this.name = 'StorageUpstreamError';
+    this.status = status;
+    this.upstreamMessage = upstreamMessage;
+  }
+}
+
+async function throwUpstream(res: Response): Promise<never> {
+  const body = await res.text().catch(() => '');
+  throw new StorageUpstreamError(res.status, upstreamErrorMessage(body));
+}
+
+async function storageFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    const cause = err instanceof Error ? err.message : 'network error';
+    throw new StorageUpstreamError(0, cause.slice(0, 200));
   }
 }
 
@@ -34,18 +68,9 @@ interface SupabaseStorageConfig {
 function getConfig(): SupabaseStorageConfig {
   const url = (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  if (!url || serviceRoleKey.length < 20) {
-    throw new StorageConfigError();
-  }
-  let parsed: URL;
-  try {
-    parsed = new URL(url);
-  } catch {
-    throw new StorageConfigError();
-  }
-  const isLocalhost = parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1';
-  if (parsed.protocol !== 'https:' && !isLocalhost) {
-    throw new StorageConfigError();
+  const problem = describeStorageConfigProblem(url, serviceRoleKey);
+  if (problem) {
+    throw new StorageConfigError(problem);
   }
   return { url, serviceRoleKey };
 }
@@ -68,7 +93,7 @@ export async function uploadToSupabaseStorage(
   contentType: string,
 ): Promise<void> {
   const config = getConfig();
-  const res = await fetch(objectUrl(config, storagePath), {
+  const res = await storageFetch(objectUrl(config, storagePath), {
     method: 'POST',
     headers: {
       ...authHeaders(config),
@@ -78,7 +103,7 @@ export async function uploadToSupabaseStorage(
     body: bytes,
   });
   if (!res.ok) {
-    throw new Error(`Supabase Storage upload failed with status ${res.status}.`);
+    await throwUpstream(res);
   }
 }
 
@@ -86,14 +111,14 @@ export async function uploadToSupabaseStorage(
 // without buffering the whole file or issuing a signed URL.
 export async function downloadFromSupabaseStorage(storagePath: string): Promise<Response> {
   const config = getConfig();
-  return fetch(objectUrl(config, storagePath), {
+  return storageFetch(objectUrl(config, storagePath), {
     headers: authHeaders(config),
   });
 }
 
 export async function deleteFromSupabaseStorage(storagePath: string): Promise<void> {
   const config = getConfig();
-  const res = await fetch(`${config.url}/storage/v1/object/${SUPABASE_BUCKET}`, {
+  const res = await storageFetch(`${config.url}/storage/v1/object/${SUPABASE_BUCKET}`, {
     method: 'DELETE',
     headers: {
       ...authHeaders(config),
@@ -102,7 +127,7 @@ export async function deleteFromSupabaseStorage(storagePath: string): Promise<vo
     body: JSON.stringify({ prefixes: [storagePath] }),
   });
   if (!res.ok && res.status !== 404) {
-    throw new Error(`Supabase Storage delete failed with status ${res.status}.`);
+    await throwUpstream(res);
   }
 }
 

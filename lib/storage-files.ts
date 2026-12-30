@@ -42,7 +42,10 @@ async function authHeaders(): Promise<Record<string, string>> {
 
 async function errorFromResponse(res: Response, fallback: string): Promise<Error> {
   const data = await res.json().catch(() => null);
-  const message = data && typeof data.error === 'string' ? data.error : fallback;
+  const message =
+    data && typeof data.error === 'string'
+      ? data.error
+      : `${fallback} (HTTP ${res.status})`;
   return new Error(message);
 }
 

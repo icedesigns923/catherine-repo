@@ -1,8 +1,10 @@
 import crypto from 'node:crypto';
+import { describeUpstreamFailure } from '@/lib/storage-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyCallerFirebaseIdentity } from '@/lib/server-admin-passcode';
 import {
   StorageConfigError,
+  StorageUpstreamError,
   deleteFromSupabaseStorage,
   downloadFromSupabaseStorage,
   fetchClientDocumentRecord,
@@ -46,6 +48,27 @@ function configErrorResponse(err: unknown): NextResponse | null {
     return NextResponse.json({ error: err.message }, { status: 503 });
   }
   return null;
+}
+
+// Every failure is logged server-side (Vercel runtime logs) and the
+// admin is shown the specific cause: config problems name the variable
+// to fix, upstream failures name the Supabase status and message. The
+// old generic "File upload failed. Please try again." hid both, which
+// made a wrong key/bucket indistinguishable from a network fault.
+function failureResponse(action: string, err: unknown): NextResponse {
+  console.error(`[api/files] ${action} failed:`, err);
+  const config = configErrorResponse(err);
+  if (config) return config;
+  if (err instanceof StorageUpstreamError) {
+    return NextResponse.json(
+      { error: describeUpstreamFailure(action, err.status, err.upstreamMessage) },
+      { status: 502 },
+    );
+  }
+  return NextResponse.json(
+    { error: `File ${action} failed unexpectedly. Check the Vercel runtime logs for /api/files.` },
+    { status: 502 },
+  );
 }
 
 // The browser-reported MIME type is not trusted on its own: the file's
@@ -140,10 +163,7 @@ export async function POST(req: NextRequest) {
       sizeBytes: file.size,
     });
   } catch (err) {
-    return (
-      configErrorResponse(err) ||
-      NextResponse.json({ error: 'File upload failed. Please try again.' }, { status: 502 })
-    );
+    return failureResponse('upload', err);
   }
 }
 
@@ -214,10 +234,7 @@ export async function GET(req: NextRequest) {
 
     return new NextResponse(upstream.body, { status: 200, headers });
   } catch (err) {
-    return (
-      configErrorResponse(err) ||
-      NextResponse.json({ error: 'File download failed. Please try again.' }, { status: 502 })
-    );
+    return failureResponse('download', err);
   }
 }
 
@@ -240,9 +257,6 @@ export async function DELETE(req: NextRequest) {
     await deleteFromSupabaseStorage(storagePath);
     return NextResponse.json({ ok: true });
   } catch (err) {
-    return (
-      configErrorResponse(err) ||
-      NextResponse.json({ error: 'File delete failed. Please try again.' }, { status: 502 })
-    );
+    return failureResponse('delete', err);
   }
 }
