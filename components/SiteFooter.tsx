@@ -202,11 +202,6 @@ export function SiteFooter() {
                   Client Portal Sign In
                 </Link>
               </li>
-              <li>
-                <Link prefetch={false} href="/admin" className="link-underline hover:text-white">
-                  Staff & Admin Console
-                </Link>
-              </li>
               <li className="flex items-center gap-4 pt-1">
                 <Link prefetch={false} href="/privacy" className="link-underline hover:text-white">
                   Privacy Notice
