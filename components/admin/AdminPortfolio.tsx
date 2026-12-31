@@ -15,7 +15,7 @@ import { PublicImageUpload } from './PublicImageUpload';
 
 const EMPTY: Omit<PortfolioProject, 'id'> = {
   title: '', slug: '', summary: '', body: '', sector: '', clientName: '',
-  permissionConfirmed: false, imageUrl: '', imageAlt: '', relatedServiceSlug: '',
+  permissionConfirmed: false, imageUrl: '', imageAlt: '', videoUrl: '', relatedServiceSlug: '',
   displayOrder: 1, status: 'draft',
 };
 
@@ -29,12 +29,12 @@ export function AdminPortfolio() {
 
   async function load() {
     const snap = await getDocs(query(collection(db, 'portfolio_projects'), orderBy('displayOrder')));
-    setItems(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PortfolioProject, 'id'>) })));
+    setItems(snap.docs.map((d) => ({ ...EMPTY, id: d.id, ...(d.data() as Omit<PortfolioProject, 'id'>) })));
   }
   useEffect(() => { const t = setTimeout(() => { void load().catch(() => setMessage('Could not load portfolio projects. Publish the updated Firestore rules first.')); }, 0); return () => clearTimeout(t); }, []);
 
   async function save() {
-    const payload = { ...form, slug: form.slug.trim() || slugifyPortfolio(form.title) };
+    const payload = { ...form, videoUrl: (form.videoUrl || '').trim(), slug: form.slug.trim() || slugifyPortfolio(form.title) };
     const error = validatePortfolioInput(payload);
     if (error) { setMessage(error); return; }
     setBusy(true);
@@ -136,6 +136,7 @@ export function AdminPortfolio() {
           <label className={`${label} mt-3`}>Image alt text</label>
           <input className={field} value={form.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} />
         </div>
+        <div className="sm:col-span-2"><label className={label}>Video URL (optional — YouTube or Vimeo link)</label><input className={field} value={form.videoUrl || ''} onChange={(e) => set({ videoUrl: e.target.value })} placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/123456789" /><p className="mt-1 text-xs text-slate-500">Paste the video page link — it plays embedded on the project page. Blank = no video. No autoplay.</p></div>
         <div><label className={label}>Related service slug</label><input className={field} value={form.relatedServiceSlug} onChange={(e) => set({ relatedServiceSlug: e.target.value })} /></div>
         <div><label className={label}>Display order</label><input type="number" min={0} max={100} className={field} value={form.displayOrder} onChange={(e) => set({ displayOrder: Number(e.target.value) || 0 })} /></div>
       </div>

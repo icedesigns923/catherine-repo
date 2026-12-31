@@ -123,7 +123,7 @@ service cloud.firestore {
 
     function isValidBlogPost(data) {
       return data.keys().hasAll(['title', 'slug', 'excerpt', 'body', 'categoryId', 'categoryName', 'authorName', 'authorId', 'featuredImage', 'featuredImageAlt', 'seoTitle', 'metaDescription', 'canonicalUrl', 'relatedServiceSlug', 'status', 'publishedAt', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['title', 'slug', 'excerpt', 'body', 'categoryId', 'categoryName', 'authorName', 'authorId', 'featuredImage', 'featuredImageAlt', 'seoTitle', 'metaDescription', 'canonicalUrl', 'relatedServiceSlug', 'status', 'publishedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'slug', 'excerpt', 'body', 'categoryId', 'categoryName', 'authorName', 'authorId', 'featuredImage', 'featuredImageAlt', 'videoUrl', 'seoTitle', 'metaDescription', 'canonicalUrl', 'relatedServiceSlug', 'status', 'publishedAt', 'createdAt', 'updatedAt'])
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
         && isValidSlug(data.slug)
         && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 500
@@ -134,6 +134,7 @@ service cloud.firestore {
         && isValidId(data.authorId)
         && data.featuredImage is string && data.featuredImage.size() <= 500
         && data.featuredImageAlt is string && data.featuredImageAlt.size() <= 240
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 500 && (data.videoUrl.size() == 0 || data.videoUrl.matches('https://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com|youtu\\.be|vimeo\\.com|player\\.vimeo\\.com)/.+'))))
         && data.seoTitle is string && data.seoTitle.size() <= 120
         && data.metaDescription is string && data.metaDescription.size() <= 220
         && data.canonicalUrl is string && data.canonicalUrl.size() <= 300
@@ -162,7 +163,7 @@ service cloud.firestore {
 
     function isValidPortfolioProject(data) {
       return data.keys().hasAll(['title', 'slug', 'summary', 'body', 'sector', 'clientName', 'permissionConfirmed', 'imageUrl', 'imageAlt', 'relatedServiceSlug', 'displayOrder', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['title', 'slug', 'summary', 'body', 'sector', 'clientName', 'permissionConfirmed', 'imageUrl', 'imageAlt', 'relatedServiceSlug', 'displayOrder', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'slug', 'summary', 'body', 'sector', 'clientName', 'permissionConfirmed', 'imageUrl', 'imageAlt', 'videoUrl', 'relatedServiceSlug', 'displayOrder', 'status', 'createdAt', 'updatedAt'])
         && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
         && isValidSlug(data.slug)
         && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
@@ -173,6 +174,7 @@ service cloud.firestore {
         && (data.clientName.size() == 0 || data.permissionConfirmed == true)
         && data.imageUrl is string && data.imageUrl.size() <= 500
         && data.imageAlt is string && data.imageAlt.size() <= 240
+        && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 500 && (data.videoUrl.size() == 0 || data.videoUrl.matches('https://(www\\.|m\\.)?(youtube\\.com|youtube-nocookie\\.com|youtu\\.be|vimeo\\.com|player\\.vimeo\\.com)/.+'))))
         && data.relatedServiceSlug is string && data.relatedServiceSlug.size() <= 120
         && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 100
         && data.status in ['published', 'draft', 'archived']

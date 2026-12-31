@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublishedPortfolioBySlug } from '@/lib/public-firestore';
 import { SafeImage } from '@/components/SafeImage';
+import { VideoEmbed } from '@/components/VideoEmbed';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -34,6 +35,7 @@ export default async function PortfolioProjectPage({ params }: { params: Promise
         {project.imageUrl && (
           <SafeImage src={project.imageUrl} alt={project.imageAlt || project.title} width={960} height={540} className="mt-6 aspect-video w-full rounded-2xl object-cover" />
         )}
+        <VideoEmbed videoUrl={project.videoUrl} title={project.title} />
         <div className="mt-8 space-y-4 text-slate-700 leading-relaxed">
           {paragraphs.map((para, i) => <p key={i}>{para}</p>)}
         </div>
