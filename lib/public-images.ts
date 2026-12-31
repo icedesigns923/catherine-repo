@@ -32,6 +32,34 @@ export function isValidPublicImagePath(storagePath: string): boolean {
   return PUBLIC_IMAGE_PATH.test(storagePath);
 }
 
+// Recover the storage path from an uploaded image's public URL, or null
+// when the value is a preset (/images/...), an external URL, or anything
+// else that is not an object in our public bucket. Only URLs shaped
+// exactly like the ones uploadPublicImage generates qualify, so a pasted
+// URL can never point the delete route at another bucket or path.
+export function parsePublicImageStoragePath(value: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'https:') return null;
+  const prefix = `/storage/v1/object/public/${PUBLIC_IMAGE_BUCKET}/`;
+  if (!url.pathname.startsWith(prefix)) return null;
+  let storagePath: string;
+  try {
+    storagePath = decodeURIComponent(url.pathname.slice(prefix.length));
+  } catch {
+    return null;
+  }
+  return isValidPublicImagePath(storagePath) ? storagePath : null;
+}
+
+export function isUploadedPublicImageUrl(value: string): boolean {
+  return parsePublicImageStoragePath(value) !== null;
+}
+
 export function publicImageUrl(supabaseUrl: string, storagePath: string): string {
   const base = supabaseUrl.trim().replace(/\/+$/, '');
   const encodedPath = storagePath.split('/').map(encodeURIComponent).join('/');

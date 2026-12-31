@@ -41,6 +41,13 @@ nothing is stored anywhere else and there is no local-disk fallback.
   URLs still work.
 - Replacing an image does not delete the old object from the bucket
   (harmless; delete manually in Supabase Storage if ever needed).
+- **Delete image** button (beside Upload, shown when the field has an
+  image): for an uploaded image it asks to confirm, deletes the object
+  from `ice-public-images`, and clears the field; for a preset or
+  external image it shows **Remove image** and only clears the field.
+  Either way the form still needs its normal Save to update the page.
+  Staff/admin only; the server only accepts the exact generated
+  `uploads/{uuid}.{png|jpg|webp}` shape in the public bucket.
 
 ## Test steps (preview)
 
@@ -55,3 +62,6 @@ nothing is stored anywhere else and there is no local-disk fallback.
    image), saving each form.
 5. Try a PDF or a file over 5 MB → refused with a clear message.
 6. Media Library upload/download still works and stays private.
+7. Delete image: on an uploaded image, Delete image → confirm → field
+   clears, object gone from the bucket; Save the form → page no longer
+   shows it. On a preset image, Remove image only clears the field.

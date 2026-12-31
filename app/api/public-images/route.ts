@@ -4,12 +4,14 @@ import { verifyCallerFirebaseIdentity } from '@/lib/server-admin-passcode';
 import {
   StorageConfigError,
   StorageUpstreamError,
+  deletePublicImage,
   uploadPublicImage,
 } from '@/lib/server-supabase-storage';
 import {
   PUBLIC_IMAGE_BUCKET,
   PUBLIC_IMAGE_MIME_EXTENSIONS,
   imageContentMatchesDeclaredType,
+  parsePublicImageStoragePath,
 } from '@/lib/public-images';
 import { MAX_FILE_BYTES } from '@/lib/storage-paths';
 
@@ -87,6 +89,48 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(
       { error: 'Public image upload failed unexpectedly. Check the Vercel runtime logs for /api/public-images.' },
+      { status: 502 },
+    );
+  }
+}
+
+// Delete an uploaded public image. Staff/admin only. The client sends
+// the image field's public URL; the server recovers the storage path
+// and only accepts the exact generated shape in the public bucket, so
+// presets, external URLs, and the private bucket can never be deleted
+// through here. Deleting the object does not edit any saved record —
+// the Admin form clears its field and Catherine saves as usual.
+export async function DELETE(req: NextRequest) {
+  try {
+    const caller = await verifyCallerFirebaseIdentity(getBearerToken(req));
+    if (!caller) return rejection('Authentication required.', 401);
+    if (!caller.isStaff) {
+      return rejection('Staff or administrator permission required.', 403);
+    }
+
+    const body = await req.json().catch(() => null);
+    const publicUrl = typeof body?.publicUrl === 'string' ? body.publicUrl : '';
+    const storagePath = parsePublicImageStoragePath(publicUrl);
+    if (!storagePath) {
+      return rejection('Only an uploaded public image can be deleted here.', 400);
+    }
+
+    await deletePublicImage(storagePath);
+    return NextResponse.json({ deleted: true, storagePath });
+  } catch (err) {
+    console.error('[api/public-images] delete failed:', err);
+    if (err instanceof StorageConfigError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    if (err instanceof StorageUpstreamError) {
+      const detail = err.upstreamMessage ? ` (${err.upstreamMessage})` : '';
+      return NextResponse.json(
+        { error: `Public image delete failed: Supabase Storage returned ${err.status}${detail}.` },
+        { status: 502 },
+      );
+    }
+    return NextResponse.json(
+      { error: 'Public image delete failed unexpectedly. Check the Vercel runtime logs for /api/public-images.' },
       { status: 502 },
     );
   }

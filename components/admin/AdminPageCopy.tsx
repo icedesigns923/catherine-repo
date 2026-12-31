@@ -47,7 +47,7 @@ function CopyField({
         </label>
         {isImageField && (
           <>
-            <PublicImageUpload onUploaded={(publicUrl) => onChange(publicUrl)} />
+            <PublicImageUpload value={value} onUploaded={(publicUrl) => onChange(publicUrl)} onDeleted={() => onChange('')} />
             {value.trim() && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={value} alt="Image preview" className="mt-2 h-24 w-full rounded-lg object-cover" />

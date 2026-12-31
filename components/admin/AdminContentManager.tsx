@@ -915,7 +915,7 @@ export function AdminContentManager({
                 />
               </div>
               <div>
-                <PublicImageUpload onUploaded={(publicUrl) => setPostForm((f) => ({ ...f, featuredImage: publicUrl }))} />
+                <PublicImageUpload value={postForm.featuredImage} onUploaded={(publicUrl) => setPostForm((f) => ({ ...f, featuredImage: publicUrl }))} onDeleted={() => setPostForm((f) => ({ ...f, featuredImage: '' }))} />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-[#042F5E] mb-1">Featured Image Alt Text</label>
@@ -1369,7 +1369,7 @@ export function AdminContentManager({
               </div>
             </div>
 
-            <PublicImageUpload onUploaded={(publicUrl) => setSvcForm((f) => ({ ...f, imageUrl: publicUrl }))} />
+            <PublicImageUpload value={svcForm.imageUrl} onUploaded={(publicUrl) => setSvcForm((f) => ({ ...f, imageUrl: publicUrl }))} onDeleted={() => setSvcForm((f) => ({ ...f, imageUrl: '' }))} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>

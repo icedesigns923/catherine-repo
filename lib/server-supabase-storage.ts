@@ -138,9 +138,12 @@ export async function downloadFromSupabaseStorage(storagePath: string): Promise<
   });
 }
 
-export async function deleteFromSupabaseStorage(storagePath: string): Promise<void> {
+export async function deleteFromSupabaseStorage(
+  storagePath: string,
+  bucket: string = SUPABASE_BUCKET,
+): Promise<void> {
   const config = getConfig();
-  const res = await storageFetch(`${config.url}/storage/v1/object/${SUPABASE_BUCKET}`, {
+  const res = await storageFetch(`${config.url}/storage/v1/object/${bucket}`, {
     method: 'DELETE',
     headers: {
       ...authHeaders(config),
@@ -188,4 +191,11 @@ export async function fetchClientDocumentRecord(
     fileName: str(fields.fileName),
     mimeType: str(fields.mimeType),
   };
+}
+
+// Delete an uploaded public website image from the PUBLIC bucket. The
+// route validates the path shape (uploads/{uuid}.{ext}) before calling
+// this; a missing object is tolerated so delete stays idempotent.
+export async function deletePublicImage(storagePath: string): Promise<void> {
+  await deleteFromSupabaseStorage(storagePath, PUBLIC_IMAGE_BUCKET);
 }

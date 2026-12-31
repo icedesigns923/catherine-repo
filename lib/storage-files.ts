@@ -210,3 +210,22 @@ export async function uploadPublicImageFile(file: File): Promise<UploadedPublicI
     sizeBytes: Number(data.sizeBytes || file.size),
   };
 }
+
+// Delete an uploaded public website image (staff/admin, server
+// enforced). Unlike deleteStoredFile this is NOT best-effort: Catherine
+// pressed Delete, so a failure must surface and the field stays filled.
+export async function deletePublicImageFile(publicUrl: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch('/api/public-images', {
+      method: 'DELETE',
+      headers: { ...(await authHeaders()), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ publicUrl }),
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the image server: ${describeClientError(err, 'network error')}`);
+  }
+  if (!res.ok) {
+    throw await errorFromResponse(res, 'Image delete failed.');
+  }
+}

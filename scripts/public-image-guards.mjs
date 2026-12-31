@@ -31,6 +31,14 @@ const checks = [
   ['wired: slides/page-copy image fields', pageCopy.includes("name === 'image' || name === 'imageSrc'") && pageCopy.includes('<PublicImageUpload')],
   ['next/image: supabase public pattern', nextConfig.includes("'*.supabase.co'") && nextConfig.includes('/storage/v1/object/public/**')],
   ['doc: bucket instructions public ON', doc.includes('ice-public-images') && doc.includes('Public bucket: ON')],
+  ['delete route: DELETE handler staff-only', route.includes('export async function DELETE') && (route.match(/!caller\.isStaff/g) || []).length >= 2],
+  ['delete route: path recovered + shape-validated', route.includes('parsePublicImageStoragePath') && lib.includes('isValidPublicImagePath(storagePath)')],
+  ['delete route: non-uploaded refused', route.includes('Only an uploaded public image can be deleted here')],
+  ['delete server: public bucket only', server.includes('deletePublicImage') && server.includes('deleteFromSupabaseStorage(storagePath, PUBLIC_IMAGE_BUCKET)')],
+  ['delete client: helper sends DELETE, throws on failure', client.includes('deletePublicImageFile') && client.includes("method: 'DELETE'")],
+  ['delete button: confirm + labels', button.includes('window.confirm') && button.includes("'Delete image'") && button.includes("'Remove image'")],
+  ['delete wired: value + onDeleted everywhere', [portfolio, content, pageCopy].every((s) => s.includes('onDeleted=')) && (content.match(/onDeleted=/g) || []).length >= 2],
+  ['doc: delete behaviour documented', doc.includes('Delete image')],
 ];
 let failed = 0;
 for (const [name, ok] of checks) { console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`); if (!ok) failed += 1; }

@@ -124,7 +124,7 @@ export function AdminPortfolio() {
             ))}
           </select>
           <p className="mt-1 text-xs text-slate-500">Pick a preset, or upload your own image below — no image URL needed either way.</p>
-          <PublicImageUpload onUploaded={(publicUrl) => set({ imageUrl: publicUrl })} />
+          <PublicImageUpload value={form.imageUrl} onUploaded={(publicUrl) => set({ imageUrl: publicUrl })} onDeleted={() => set({ imageUrl: '' })} />
           {form.imageUrl.trim() && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={form.imageUrl} alt={form.imageAlt || 'Portfolio image preview'} className="mt-2 h-28 w-full rounded-lg object-cover" />
