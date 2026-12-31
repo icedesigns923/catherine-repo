@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { HomeContent } from '@/components/HomeContent';
 import {
+  getPublishedPortfolio,
   getPublishedPosts,
   getPublishedServices,
   getPublishedSoftware,
@@ -17,10 +18,11 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [services, software, posts] = await Promise.all([
+  const [services, software, posts, portfolio] = await Promise.all([
     getPublishedServices(),
     getPublishedSoftware(),
     getPublishedPosts(),
+    getPublishedPortfolio(),
   ]);
 
   return (
@@ -28,6 +30,7 @@ export default async function HomePage() {
       initialServices={services}
       initialSoftware={software}
       initialPosts={posts}
+      initialPortfolio={portfolio}
     />
   );
 }

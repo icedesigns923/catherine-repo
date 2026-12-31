@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const home = read('components/HomeContent.tsx');
 const contact = read('components/ContactContent.tsx');
+const pageCopy = readFileSync(new URL('../lib/page-copy.ts', import.meta.url), 'utf8');
 const about = read('components/AboutContent.tsx');
 const settings = read('lib/site-settings.ts');
 const services = read('app/services/page.tsx');
@@ -17,8 +18,8 @@ const checks = [
   ['no office-address placeholder', !contact.includes('address will appear') && contact.includes('{siteSettings.officeLocation && (')],
   ['founder-led About default', settings.includes('founder-led by Catherine Eziamaka Igboanugo in Lagos, Nigeria')],
   ['record-keeper angle in About default', settings.includes('Building as a record keeper to remove workbook stress')],
-  ['no team-profile claim on About', !about.includes('Leadership & Team Profile') && about.includes('Founder-Led in Lagos')],
-  ['services: scope and fee after discovery, no prices', services.includes('Scope and fee are confirmed after discovery; no standard prices are published')],
+  ['no team-profile claim on About', !about.includes('Leadership & Team Profile') && pageCopy.includes('Founder-Led in Lagos')],
+  ['services: scope and fee after discovery, no prices', pageCopy.includes('Scope and fee are confirmed after discovery; no standard prices are published')],
   ['service detail: scope and fee after discovery, no price', serviceDetail.includes('Scope and fee are confirmed after discovery; no standard price is published')],
 ];
 let failed = 0;

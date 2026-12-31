@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Phone, Mail, MessageSquare, ArrowUpRight, ArrowRight } from 'lucide-react';
 import { formatTelUrl, formatWhatsAppUrl } from '@/lib/site-settings';
+import { parsePageCopy } from '@/lib/page-copy';
 import { trackConversionEvent } from '@/lib/analytics';
 import { useFirebase } from './FirebaseProvider';
 import { RevealSection } from './MotionPrimitives';
@@ -13,6 +14,7 @@ import { RevealSection } from './MotionPrimitives';
 export function SiteFooter() {
   const pathname = usePathname();
   const { siteSettings, publishedServices } = useFirebase();
+  const footer = parsePageCopy(siteSettings.pageCopyJson).footer;
 
   const isDashboardRoute = pathname?.startsWith('/admin') || pathname?.startsWith('/portal');
   if (isDashboardRoute) {
@@ -50,12 +52,12 @@ export function SiteFooter() {
                   ICE Digital Services
                 </p>
                 <p className="text-[11px] font-semibold text-[#0CA42D] tracking-[0.16em] uppercase">
-                  SYSTEMS | SUPPORT | GROWTH
+                  {footer.tagline}
                 </p>
               </div>
             </div>
             <p className="mt-5 text-sm text-slate-300 leading-relaxed max-w-sm">
-              ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise records, strengthen accountability and simplify business management.
+              {footer.description}
             </p>
             <div className="mt-6 space-y-2.5 text-sm">
               {telUrl ? (
@@ -115,7 +117,7 @@ export function SiteFooter() {
           <div className="lg:col-span-3">
             <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-white/90 uppercase mb-5">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              Core Services
+              {footer.servicesHeading}
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
@@ -141,7 +143,7 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-white/90 uppercase mb-5">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              Explore
+              {footer.exploreHeading}
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
@@ -181,10 +183,10 @@ export function SiteFooter() {
           <div className="lg:col-span-3">
             <h2 className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-white/90 uppercase mb-5">
               <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              Start a Conversation
+              {footer.contactHeading}
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed mb-4">
-              Ready to bring daily structure to your finances, physical stock, and team routines?
+              {footer.contactCopy}
             </p>
             <Link
               prefetch={false}
@@ -216,7 +218,7 @@ export function SiteFooter() {
 
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-300">
           <p>© {new Date().getFullYear()} ICE Digital Services. All rights reserved.</p>
-          <p>Intelligent Business Systems for Growing Businesses · Nigeria</p>
+          <p>{footer.bottomLine}</p>
         </div>
       </RevealSection>
     </footer>

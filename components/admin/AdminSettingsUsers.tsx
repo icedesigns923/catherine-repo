@@ -107,6 +107,8 @@ export function AdminSettingsUsers({
         secondaryCtaLabel: form.secondaryCtaLabel.trim().slice(0, 60),
         aboutStory: form.aboutStory.trim().slice(0, 4000),
         approvedTestimonialsJson: rawTestimonials,
+        pageCopyJson: form.pageCopyJson || '',
+        heroSlidesJson: form.heroSlidesJson || '',
       };
 
       await setDoc(doc(db, 'site_settings', 'public'), {

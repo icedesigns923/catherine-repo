@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { PageCopyText } from '@/components/PageCopyText';
 import { ArrowRight, ChartNoAxesCombined, Users, Workflow } from 'lucide-react';
 import { PROCESS_STEPS } from '@/lib/content';
 import { getPublishedServices } from '@/lib/public-firestore';
@@ -35,18 +36,18 @@ export default async function ServicesOverviewPage() {
           <HeroFade delayStep={0}>
             <div className="glass-chip-dark inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-[#5BE07F] uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              <span>Services Overview</span>
+              <span><PageCopyText path="indexes.services.eyebrow" /></span>
             </div>
             <h1
               className="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white max-w-3xl leading-[1.15]"
               style={{ textWrap: 'balance' }}
             >
-              Practical systems and hands-on support for growing Nigerian businesses.
+              <PageCopyText path="indexes.services.heading" />
             </h1>
           </HeroFade>
           <HeroFade delayStep={1}>
             <p className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-              Every engagement starts with how your business actually operates today—combining financial controls, physical stock discipline, clear SOPs, and fit-for-purpose software. Scope and fee are confirmed after discovery; no standard prices are published.
+              <PageCopyText path="indexes.services.intro" />
             </p>
           </HeroFade>
         </div>
