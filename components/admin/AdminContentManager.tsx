@@ -24,6 +24,7 @@ import { mediaPreviewKind, mediaFileName, type MediaPreviewKind } from '@/lib/me
 import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 import { IMAGE_PRESETS } from '@/lib/image-presets';
+import { PublicImageUpload } from './PublicImageUpload';
 
 function makeDocId(prefix: string): string {
   return `${prefix}_${Date.now()}`;
@@ -914,6 +915,9 @@ export function AdminContentManager({
                 />
               </div>
               <div>
+                <PublicImageUpload onUploaded={(publicUrl) => setPostForm((f) => ({ ...f, featuredImage: publicUrl }))} />
+              </div>
+              <div>
                 <label className="block text-xs font-semibold text-[#042F5E] mb-1">Featured Image Alt Text</label>
                 <input
                   maxLength={240}
@@ -1364,6 +1368,8 @@ export function AdminContentManager({
                 />
               </div>
             </div>
+
+            <PublicImageUpload onUploaded={(publicUrl) => setSvcForm((f) => ({ ...f, imageUrl: publicUrl }))} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>

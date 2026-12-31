@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
+        // Public website images uploaded in Admin (ice-public-images bucket)
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        port: '',
+        pathname: '/storage/v1/object/public/**',
+      },
+      {
         protocol: 'https',
         hostname: 'storage.googleapis.com',
         port: '',

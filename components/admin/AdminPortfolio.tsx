@@ -11,6 +11,7 @@ import {
   PortfolioProject, PortfolioStatus, slugifyPortfolio, validatePortfolioInput,
 } from '@/lib/portfolio';
 import { IMAGE_PRESETS } from '@/lib/image-presets';
+import { PublicImageUpload } from './PublicImageUpload';
 
 const EMPTY: Omit<PortfolioProject, 'id'> = {
   title: '', slug: '', summary: '', body: '', sector: '', clientName: '',
@@ -122,7 +123,8 @@ export function AdminPortfolio() {
               <option key={preset.value} value={preset.value}>{preset.label}</option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-slate-500">Pick a preset — no image URL needed. For a production/retail case study, “Beverage &amp; Production Floor” fits.</p>
+          <p className="mt-1 text-xs text-slate-500">Pick a preset, or upload your own image below — no image URL needed either way.</p>
+          <PublicImageUpload onUploaded={(publicUrl) => set({ imageUrl: publicUrl })} />
           {form.imageUrl.trim() && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={form.imageUrl} alt={form.imageAlt || 'Portfolio image preview'} className="mt-2 h-28 w-full rounded-lg object-cover" />
