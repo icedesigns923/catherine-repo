@@ -10,7 +10,9 @@ import { getPublicBootstrapData } from '@/lib/public-firestore';
 
 export const dynamic = 'force-dynamic';
 
-const appBaseUrl = process.env.APP_URL || 'http://localhost:3000';
+// APP_URL overrides (e.g. a future custom domain); default is the live
+// Vercel subdomain so link previews never point at localhost.
+const appBaseUrl = (process.env.APP_URL || 'https://icedigitalservices.vercel.app').replace(/\/$/, '');
 
 export const metadata: Metadata = {
   metadataBase: new URL(appBaseUrl),
@@ -20,20 +22,25 @@ export const metadata: Metadata = {
   },
   description:
     'ICE Digital Services helps small and medium-sized businesses design, implement and manage customised digital systems that organise records, improve accountability and simplify business management.',
+  icons: {
+    icon: [{ url: '/icon', type: 'image/png', sizes: '512x512' }],
+    apple: [{ url: '/apple-icon', type: 'image/png', sizes: '180x180' }],
+  },
   openGraph: {
     title: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
     description:
       'Your Business Needs More Than Software. It Needs the Right Systems. Customised digital systems, financial controls, inventory operations, and ongoing SME support.',
     type: 'website',
     siteName: 'ICE Digital Services',
-    images: [{ url: '/images/ice-logo.png', width: 1254, height: 1254, alt: 'ICE Digital Services' }],
+    url: appBaseUrl,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'ICE Digital Services — Systems | Support | Growth' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'ICE Digital Services | Intelligent Business Systems for Growing Businesses',
     description:
       'Your Business Needs More Than Software. It Needs the Right Systems. Customised digital systems, financial controls, inventory operations, and ongoing SME support.',
-    images: ['/images/ice-logo.png'],
+    images: ['/twitter-image'],
   },
 };
 
