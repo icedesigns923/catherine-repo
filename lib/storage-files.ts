@@ -2,6 +2,7 @@
 
 import { auth } from '@/lib/firebase';
 import { describeClientError } from '@/lib/client-errors';
+import { PUBLIC_IMAGE_MIME_EXTENSIONS } from '@/lib/public-images';
 import {
   ALLOWED_MIME_EXTENSIONS,
   MAX_FILE_BYTES,
@@ -157,5 +158,74 @@ export async function deleteStoredFile(storagePath: string): Promise<void> {
     });
   } catch {
     // Ignore: the Firestore record is the source of truth for listings.
+  }
+}
+
+// Public website image upload (Portfolio, Blog, Services, hero slides).
+// Goes to the separate PUBLIC bucket via /api/public-images and returns
+// the public URL to save into the image field. Private Media Library
+// uploads above are unchanged. Image-only, 5 MB, staff/admin (server
+// enforces role and file signature; this is the friendly pre-check).
+export interface UploadedPublicImage {
+  publicUrl: string;
+  storagePath: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export async function uploadPublicImageFile(file: File): Promise<UploadedPublicImage> {
+  if (file.size <= 0 || file.size > MAX_FILE_BYTES) {
+    throw new Error('Image must be between 1 byte and 5 MB.');
+  }
+  if (!PUBLIC_IMAGE_MIME_EXTENSIONS[file.type]) {
+    throw new Error('Unsupported image type. Allowed: PNG, JPG, WEBP.');
+  }
+  const form = new FormData();
+  form.set('file', file);
+  let res: Response;
+  try {
+    res = await fetch('/api/public-images', {
+      method: 'POST',
+      headers: await authHeaders(),
+      body: form,
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the image-upload server: ${describeClientError(err, 'network error')}`);
+  }
+  if (!res.ok) {
+    throw await errorFromResponse(res, 'Public image upload failed.');
+  }
+  const data = await res.json().catch(() => {
+    throw new Error(`Image-upload server returned HTTP ${res.status} but an unreadable response.`);
+  });
+  if (!data.publicUrl) {
+    throw new Error('Image uploaded but the server returned no public URL. Please try again.');
+  }
+  return {
+    publicUrl: String(data.publicUrl),
+    storagePath: String(data.storagePath || ''),
+    fileName: String(data.fileName || file.name.slice(0, 200)),
+    mimeType: String(data.mimeType || file.type),
+    sizeBytes: Number(data.sizeBytes || file.size),
+  };
+}
+
+// Delete an uploaded public website image (staff/admin, server
+// enforced). Unlike deleteStoredFile this is NOT best-effort: Catherine
+// pressed Delete, so a failure must surface and the field stays filled.
+export async function deletePublicImageFile(publicUrl: string): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch('/api/public-images', {
+      method: 'DELETE',
+      headers: { ...(await authHeaders()), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ publicUrl }),
+    });
+  } catch (err) {
+    throw new Error(`Could not reach the image server: ${describeClientError(err, 'network error')}`);
+  }
+  if (!res.ok) {
+    throw await errorFromResponse(res, 'Image delete failed.');
   }
 }

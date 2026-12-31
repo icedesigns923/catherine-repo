@@ -23,6 +23,8 @@ import { uploadMediaFile, deleteStoredFile, downloadStoredFile, fetchStoredFileB
 import { mediaPreviewKind, mediaFileName, type MediaPreviewKind } from '@/lib/media-preview';
 import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
+import { IMAGE_PRESETS } from '@/lib/image-presets';
+import { PublicImageUpload } from './PublicImageUpload';
 
 function makeDocId(prefix: string): string {
   return `${prefix}_${Date.now()}`;
@@ -49,13 +51,6 @@ function isValidPublicImagePathOrUrl(val: string): boolean {
     return false;
   }
 }
-
-const IMAGE_PRESETS = [
-  { label: 'SME Operations Review', value: '/images/hero_sme_operations_1796765481255.jpg' },
-  { label: 'Finance & Accounting Review', value: '/images/service_finance_review_1796765481151.jpg' },
-  { label: 'Inventory & Warehouse Control', value: '/images/service_inventory_warehouse_1796765480558.jpg' },
-  { label: 'Beverage & Production Floor', value: '/images/service_beverage_production_1796765480898.jpg' },
-];
 
 const INITIAL_POST_FORM = () => ({
   id: '',
@@ -920,6 +915,9 @@ export function AdminContentManager({
                 />
               </div>
               <div>
+                <PublicImageUpload value={postForm.featuredImage} onUploaded={(publicUrl) => setPostForm((f) => ({ ...f, featuredImage: publicUrl }))} onDeleted={() => setPostForm((f) => ({ ...f, featuredImage: '' }))} />
+              </div>
+              <div>
                 <label className="block text-xs font-semibold text-[#042F5E] mb-1">Featured Image Alt Text</label>
                 <input
                   maxLength={240}
@@ -1370,6 +1368,8 @@ export function AdminContentManager({
                 />
               </div>
             </div>
+
+            <PublicImageUpload value={svcForm.imageUrl} onUploaded={(publicUrl) => setSvcForm((f) => ({ ...f, imageUrl: publicUrl }))} onDeleted={() => setSvcForm((f) => ({ ...f, imageUrl: '' }))} />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>

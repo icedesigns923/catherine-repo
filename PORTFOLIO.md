@@ -12,4 +12,4 @@ name without permission. No branches/prices/figures without permission.
 Publish updated `firestore.rules` to the named database
 `ai-studio-86e3de77-a3a6-4931-b5fa-22d2ddd7c3f7` (Firestore → Security → Develop & Test).
 Until then Admin save/load and public portfolio reads will fail/return empty.
-Images: `/images/...` path or public `https://` URL only — Media Library files are private.
+Images: pick an Image preset in Admin (no URL needed), or a `/images/...` path / public `https://` URL — Media Library files are private.

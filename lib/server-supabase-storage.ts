@@ -1,4 +1,5 @@
 import firebaseConfig from '@/firebase-applet-config.json';
+import { PUBLIC_IMAGE_BUCKET, publicImageUrl } from '@/lib/public-images';
 import {
   describeStorageConfigProblem,
   storageAuthHeaders,
@@ -76,9 +77,13 @@ function getConfig(): SupabaseStorageConfig {
   return { url, serviceRoleKey };
 }
 
-function objectUrl(config: SupabaseStorageConfig, storagePath: string): string {
+function objectUrl(
+  config: SupabaseStorageConfig,
+  storagePath: string,
+  bucket: string = SUPABASE_BUCKET,
+): string {
   const encodedPath = storagePath.split('/').map(encodeURIComponent).join('/');
-  return `${config.url}/storage/v1/object/${SUPABASE_BUCKET}/${encodedPath}`;
+  return `${config.url}/storage/v1/object/${bucket}/${encodedPath}`;
 }
 
 function authHeaders(config: SupabaseStorageConfig): Record<string, string> {
@@ -92,9 +97,10 @@ export async function uploadToSupabaseStorage(
   storagePath: string,
   bytes: ArrayBuffer,
   contentType: string,
+  bucket: string = SUPABASE_BUCKET,
 ): Promise<void> {
   const config = getConfig();
-  const res = await storageFetch(objectUrl(config, storagePath), {
+  const res = await storageFetch(objectUrl(config, storagePath, bucket), {
     method: 'POST',
     headers: {
       ...authHeaders(config),
@@ -108,6 +114,21 @@ export async function uploadToSupabaseStorage(
   }
 }
 
+// Public website images go to the separate PUBLIC bucket and get a
+// public URL anyone can load. Private files never use this path; they
+// stay in SUPABASE_BUCKET behind /api/files. If the public bucket has
+// not been created yet, Supabase returns an upstream error and the
+// route names the bucket Catherine must create (PUBLIC_IMAGE_UPLOAD.md).
+export async function uploadPublicImage(
+  storagePath: string,
+  bytes: ArrayBuffer,
+  contentType: string,
+): Promise<string> {
+  const config = getConfig();
+  await uploadToSupabaseStorage(storagePath, bytes, contentType, PUBLIC_IMAGE_BUCKET);
+  return publicImageUrl(config.url, storagePath);
+}
+
 // Returns the upstream response so the route can stream the body through
 // without buffering the whole file or issuing a signed URL.
 export async function downloadFromSupabaseStorage(storagePath: string): Promise<Response> {
@@ -117,9 +138,12 @@ export async function downloadFromSupabaseStorage(storagePath: string): Promise<
   });
 }
 
-export async function deleteFromSupabaseStorage(storagePath: string): Promise<void> {
+export async function deleteFromSupabaseStorage(
+  storagePath: string,
+  bucket: string = SUPABASE_BUCKET,
+): Promise<void> {
   const config = getConfig();
-  const res = await storageFetch(`${config.url}/storage/v1/object/${SUPABASE_BUCKET}`, {
+  const res = await storageFetch(`${config.url}/storage/v1/object/${bucket}`, {
     method: 'DELETE',
     headers: {
       ...authHeaders(config),
@@ -167,4 +191,11 @@ export async function fetchClientDocumentRecord(
     fileName: str(fields.fileName),
     mimeType: str(fields.mimeType),
   };
+}
+
+// Delete an uploaded public website image from the PUBLIC bucket. The
+// route validates the path shape (uploads/{uuid}.{ext}) before calling
+// this; a missing object is tolerated so delete stays idempotent.
+export async function deletePublicImage(storagePath: string): Promise<void> {
+  await deleteFromSupabaseStorage(storagePath, PUBLIC_IMAGE_BUCKET);
 }
