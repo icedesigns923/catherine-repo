@@ -20,6 +20,7 @@ import {
   WHO_WE_HELP,
 } from '@/lib/content';
 import { PublicPost, PublicService } from '@/lib/public-firestore';
+import { PortfolioProject } from '@/lib/portfolio';
 import { parseTestimonials } from '@/lib/site-settings';
 import { trackConversionEvent } from '@/lib/analytics';
 import { useFirebase } from './FirebaseProvider';
@@ -80,10 +81,12 @@ export function HomeContent({
   initialServices,
   initialSoftware = [],
   initialPosts = [],
+  initialPortfolio = [],
 }: {
   initialServices?: PublicService[];
   initialSoftware?: SoftwareSeed[];
   initialPosts?: PublicPost[];
+  initialPortfolio?: PortfolioProject[];
 }) {
   const pathname = usePathname();
   const { siteSettings, publishedServices } = useFirebase();
@@ -98,6 +101,7 @@ export function HomeContent({
         }));
   const softwareList = initialSoftware.slice(0, 4);
   const postsList = initialPosts.slice(0, 4);
+  const portfolioList = initialPortfolio.slice(0, 3);
 
   return (
     <div className="bg-white">
@@ -506,10 +510,45 @@ export function HomeContent({
         </div>
       </section>
 
-      {/* 8. Approved client feedback only — no illustrative scenarios */}
+      {/* 8. Portfolio projects — published only, anonymised unless permission confirmed */}
+      {portfolioList.length > 0 && (
+        <section id="portfolio" className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-white border-b border-slate-200/70">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeaderReveal className="max-w-2xl">
+              <Eyebrow>Portfolio</Eyebrow>
+              <h2 className="ice-seq-title mt-3 text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#042F5E]">
+                Systems built around how the business actually operates
+              </h2>
+            </SectionHeaderReveal>
+            <StaggerGrid className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {portfolioList.map((project) => (
+                <StaggerItem key={project.id} className="flex">
+                  <Link href={`/portfolio/${project.slug}`} className={`${GLASS_CARD} p-6 flex flex-col`}>
+                    {project.imageUrl && (
+                      <SafeImage src={project.imageUrl} alt={project.imageAlt || project.title} width={640} height={360} className="mb-4 aspect-video w-full rounded-xl object-cover" />
+                    )}
+                    {project.sector && <p className="text-xs font-semibold uppercase tracking-wide text-[#0CA42D]">{project.sector}</p>}
+                    <h3 className="mt-1 text-base font-bold text-[#042F5E]">{project.title}</h3>
+                    {project.clientName && <p className="text-sm text-slate-500">{project.clientName}</p>}
+                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">{project.summary}</p>
+                    <span className="mt-3 text-sm font-semibold text-[#0CA42D]">Read case study →</span>
+                  </Link>
+                </StaggerItem>
+              ))}
+            </StaggerGrid>
+            <div className="mt-8">
+              <Link href="/portfolio" className="inline-flex items-center gap-2 text-sm font-semibold text-[#0CA42D] hover:underline">
+                View all portfolio projects <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9. Approved client feedback only — no illustrative scenarios */}
       {approvedTestimonials.length > 0 && (
         <section
-          id="portfolio"
+          id="client-feedback"
           className="ice-ambient scroll-mt-20 py-18 lg:py-24 bg-[#F3F6F9] border-b border-slate-200/70"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -542,7 +581,7 @@ export function HomeContent({
         </section>
       )}
 
-      {/* 9. Final Aurora Consultation Banner */}
+      {/* 10. Final Aurora Consultation Banner */}
       <section className="ice-ambient py-18 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealSection className="ice-aurora rounded-3xl border border-white/10 bg-[#042F5E] text-white p-8 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-[0_40px_80px_-32px_rgba(4,47,94,0.6)]">

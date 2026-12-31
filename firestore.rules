@@ -160,6 +160,26 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidPortfolioProject(data) {
+      return data.keys().hasAll(['title', 'slug', 'summary', 'body', 'sector', 'clientName', 'permissionConfirmed', 'imageUrl', 'imageAlt', 'relatedServiceSlug', 'displayOrder', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'slug', 'summary', 'body', 'sector', 'clientName', 'permissionConfirmed', 'imageUrl', 'imageAlt', 'relatedServiceSlug', 'displayOrder', 'status', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && isValidSlug(data.slug)
+        && data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 500
+        && data.body is string && data.body.size() >= 20 && data.body.size() <= 30000
+        && data.sector is string && data.sector.size() <= 120
+        && data.clientName is string && data.clientName.size() <= 160
+        && data.permissionConfirmed is bool
+        && (data.clientName.size() == 0 || data.permissionConfirmed == true)
+        && data.imageUrl is string && data.imageUrl.size() <= 500
+        && data.imageAlt is string && data.imageAlt.size() <= 240
+        && data.relatedServiceSlug is string && data.relatedServiceSlug.size() <= 120
+        && data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 100
+        && data.status in ['published', 'draft', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidMediaAsset(data) {
       return data.keys().hasAll(['title', 'storagePath', 'downloadUrl', 'altText', 'mimeType', 'sizeBytes', 'uploadedBy', 'createdAt'])
         && data.keys().hasOnly(['title', 'storagePath', 'downloadUrl', 'altText', 'mimeType', 'sizeBytes', 'uploadedBy', 'createdAt'])
@@ -370,6 +390,14 @@ service cloud.firestore {
       allow create: if isValidId(postId) && isStaff() && isValidBlogPost(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
       allow update: if isValidId(postId) && isStaff() && isValidBlogPost(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
       allow delete: if isValidId(postId) && isAdmin();
+    }
+
+    match /portfolio_projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().status == 'published' || isStaff());
+      allow list: if resource.data.status == 'published' || isStaff();
+      allow create: if isValidId(projectId) && isStaff() && isValidPortfolioProject(incoming()) && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isStaff() && isValidPortfolioProject(incoming()) && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(projectId) && isAdmin();
     }
 
     match /software_listings/{softwareId} {

@@ -25,6 +25,7 @@ import { AdminEnquiries } from '@/components/admin/AdminEnquiries';
 import { AdminContentManager } from '@/components/admin/AdminContentManager';
 import { AdminClientsDocs } from '@/components/admin/AdminClientsDocs';
 import { AdminSettingsUsers } from '@/components/admin/AdminSettingsUsers';
+import { AdminPortfolio } from '@/components/admin/AdminPortfolio';
 import { useFirebase } from '@/components/FirebaseProvider';
 
 const NAV_ITEMS = [
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
   { id: 'posts', label: 'Blog Posts', icon: FileText },
   { id: 'categories', label: 'Categories', icon: Tags },
   { id: 'services', label: 'Services', icon: Briefcase },
+  { id: 'portfolio', label: 'Portfolio Projects', icon: Briefcase },
   { id: 'software', label: 'Software Guides', icon: Cpu },
   { id: 'media', label: 'Media Library', icon: ImageIcon },
   { id: 'settings', label: 'Site Settings', icon: Settings },
@@ -138,6 +140,7 @@ export default function AdminDashboardPage() {
             {activeTab === 'posts' && <AdminContentManager mode="posts" />}
             {activeTab === 'categories' && <AdminContentManager mode="categories" />}
             {activeTab === 'services' && <AdminContentManager mode="services" />}
+            {activeTab === 'portfolio' && <AdminPortfolio />}
             {activeTab === 'software' && <AdminContentManager mode="software" />}
             {activeTab === 'media' && <AdminContentManager mode="media" />}
             {activeTab === 'settings' && <AdminSettingsUsers mode="settings" />}

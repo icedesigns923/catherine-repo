@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { ROUTE_INVENTORY } from '@/lib/routes';
-import { getPublishedPosts, getPublishedServices } from '@/lib/public-firestore';
+import { getPublishedPortfolio, getPublishedPosts, getPublishedServices } from '@/lib/public-firestore';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,9 +8,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
   const now = new Date();
 
-  const [publishedServices, publishedPosts] = await Promise.all([
+  const [publishedServices, publishedPosts, publishedPortfolio] = await Promise.all([
     getPublishedServices(),
     getPublishedPosts(),
+    getPublishedPortfolio(),
   ]);
 
   const staticRoutes: MetadataRoute.Sitemap = ROUTE_INVENTORY.filter(
@@ -36,5 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...serviceRoutes, ...postRoutes];
+  const portfolioRoutes: MetadataRoute.Sitemap = publishedPortfolio.map((project) => ({
+    url: `${baseUrl}/portfolio/${project.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...serviceRoutes, ...postRoutes, ...portfolioRoutes];
 }

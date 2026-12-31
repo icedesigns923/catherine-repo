@@ -10,6 +10,7 @@ import {
   SoftwareSeed,
 } from '@/lib/content';
 import { ServiceSlug } from '@/lib/routes';
+import { PortfolioProject, publicClientName } from '@/lib/portfolio';
 import {
   DEFAULT_SITE_SETTINGS,
   LEGACY_DEFAULT_ABOUT_STORY,
@@ -403,6 +404,44 @@ export async function getPublishedSoftware(): Promise<SoftwareSeed[]> {
   }
 
   return SOFTWARE_SEED;
+}
+
+function mapFirestorePortfolio(doc: FirestoreRestDoc, idx: number): PortfolioProject {
+  const f = doc.fields;
+  const permissionConfirmed = f?.permissionConfirmed?.booleanValue === true;
+  const raw = {
+    clientName: readString(f, 'clientName', ''),
+    permissionConfirmed,
+  };
+  return {
+    id: docIdFromName(doc.name),
+    title: readString(f, 'title', ''),
+    slug: readString(f, 'slug', '').toLowerCase(),
+    summary: readString(f, 'summary', ''),
+    body: readString(f, 'body', ''),
+    sector: readString(f, 'sector', ''),
+    // Defence in depth: never expose a client name publicly without permission.
+    clientName: publicClientName(raw),
+    permissionConfirmed,
+    imageUrl: readString(f, 'imageUrl', '') ? sanitizeImageUrl(readString(f, 'imageUrl', '')) : '',
+    imageAlt: readString(f, 'imageAlt', ''),
+    relatedServiceSlug: readString(f, 'relatedServiceSlug', ''),
+    displayOrder: readNumber(f, 'displayOrder', idx + 1),
+    status: 'published',
+  };
+}
+
+export async function getPublishedPortfolio(): Promise<PortfolioProject[]> {
+  const queryRes = await runPublishedCollectionQuery('portfolio_projects', 50);
+  if (!queryRes.ok) return [];
+  const mapped = queryRes.docs.map(mapFirestorePortfolio).filter((p) => p.slug && p.title);
+  mapped.sort((a, b) => a.displayOrder - b.displayOrder || a.title.localeCompare(b.title));
+  return deduplicateBySlug(mapped);
+}
+
+export async function getPublishedPortfolioBySlug(slug: string): Promise<PortfolioProject | null> {
+  const projects = await getPublishedPortfolio();
+  return projects.find((p) => p.slug === slug.trim().toLowerCase()) || null;
 }
 
 export async function getPublicBootstrapData(): Promise<{

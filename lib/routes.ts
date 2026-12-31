@@ -20,6 +20,7 @@ export const ROUTE_INVENTORY: RouteDefinition[] = [
   { path: '/', label: 'Home', category: 'public', includeInSitemap: true },
   { path: '/about', label: 'About', category: 'public', includeInSitemap: true },
   { path: '/services', label: 'Services', category: 'public', includeInSitemap: true },
+  { path: '/portfolio', label: 'Portfolio', category: 'public', includeInSitemap: true },
   {
     path: '/services/bookkeeping-financial-management',
     label: 'Bookkeeping & Financial Management',
@@ -144,7 +145,7 @@ export const TOP_NAV_LINKS: readonly TopNavLink[] = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About Us' },
   { href: '/services', label: 'Services', hasDropdown: true },
-  { href: '/#portfolio', label: 'Portfolio' },
+  { href: '/portfolio', label: 'Portfolio' },
   { href: '/blog', label: 'Blog' },
   { href: '/portal', label: 'Client Portal' },
 ];
