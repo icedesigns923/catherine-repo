@@ -8,71 +8,16 @@ import { ArrowRight, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { trackConversionEvent } from '@/lib/analytics';
 import { SafeImage } from './SafeImage';
 import { useBrandIntro } from './BrandIntroOverlay';
-
-interface HeroSlide {
-  id: string;
-  number: string;
-  pillar: string;
-  shortLabel: string;
-  headline: string;
-  /** Trailing words of `headline` rendered with the animated brand gradient. */
-  headlineAccent: string;
-  description: string;
-  serviceLabels: readonly [string, string, string];
-  imageSrc: string;
-  imageAlt: string;
-}
+import { useFirebase } from './FirebaseProvider';
+import { parseHeroSlides } from '@/lib/page-copy';
 
 const SLIDE_DURATION_MS = 5000;
-
-export const HERO_SLIDES: readonly HeroSlide[] = [
-  {
-    id: 'financial-management',
-    number: '01',
-    pillar: 'Financial Management',
-    shortLabel: 'Financial Management',
-    headline: 'Know Your Numbers. Grow With Confidence.',
-    headlineAccent: 'Grow With Confidence.',
-    description:
-      'We help Nigerian businesses organise their finances, maintain accurate records and understand where their money goes.',
-    serviceLabels: ['Bookkeeping', 'Financial Reporting', 'Reconciliation'],
-    imageSrc: '/images/hero_slide_financial_1796841979109.jpg',
-    imageAlt:
-      'Nigerian business owner and accountant reviewing financial reports and accounting analytics on a laptop',
-  },
-  {
-    id: 'inventory-operations',
-    number: '02',
-    pillar: 'Inventory & Operations',
-    shortLabel: 'Inventory & Operations',
-    headline: 'Take Control of Your Stock and Operations.',
-    headlineAccent: 'Stock and Operations.',
-    description:
-      'From inventory tracking to production management, we help businesses reduce waste, improve accountability and operate more efficiently.',
-    serviceLabels: ['Inventory', 'Production', 'Internal Controls'],
-    imageSrc: '/images/hero_slide_inventory_1796841978226.jpg',
-    imageAlt:
-      'Operations manager auditing neatly organised stock pallets in a modern Nigerian distribution warehouse',
-  },
-  {
-    id: 'business-technology-growth',
-    number: '03',
-    pillar: 'Business Technology & Growth',
-    shortLabel: 'Technology & Growth',
-    headline: 'The Right Technology. The Right Support. Better Growth.',
-    headlineAccent: 'Better Growth.',
-    description:
-      'We help businesses choose, implement and use the right digital systems, with practical training and ongoing support.',
-    serviceLabels: ['Digital Systems', 'Implementation', 'Staff Training'],
-    imageSrc: '/images/hero_slide_technology_1796841978824.jpg',
-    imageAlt:
-      'African entrepreneurs and business professionals collaborating around a laptop in a modern office',
-  },
-];
 
 export function HeroCarousel() {
   const pathname = usePathname();
   const { introReady } = useBrandIntro();
+  const { siteSettings } = useFirebase();
+  const slides = parseHeroSlides(siteSettings.heroSlidesJson);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [slideRevision, setSlideRevision] = useState(0);
@@ -134,11 +79,11 @@ export function HeroCarousel() {
   }, [introReady, loadDeferredSlides]);
 
   const goToSlide = useCallback((nextIndex: number) => {
-    const normalized = (nextIndex + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const normalized = (nextIndex + slides.length) % slides.length;
     setLoadDeferredSlides(true);
     setActiveIndex(normalized);
     setSlideRevision((prev) => prev + 1);
-  }, []);
+  }, [slides.length]);
 
   const goNext = useCallback(() => {
     goToSlide(activeIndex + 1);
@@ -156,12 +101,12 @@ export function HeroCarousel() {
 
     const timeoutId = window.setTimeout(() => {
       setLoadDeferredSlides(true);
-      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveIndex((prev) => (prev + 1) % slides.length);
       setSlideRevision((prev) => prev + 1);
     }, SLIDE_DURATION_MS);
 
     return () => window.clearTimeout(timeoutId);
-  }, [isAutoRotationActive, activeIndex, slideRevision]);
+  }, [isAutoRotationActive, activeIndex, slideRevision, slides.length]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
     if (e.key === 'ArrowRight') {
@@ -175,7 +120,7 @@ export function HeroCarousel() {
       goToSlide(0);
     } else if (e.key === 'End') {
       e.preventDefault();
-      goToSlide(HERO_SLIDES.length - 1);
+      goToSlide(slides.length - 1);
     }
   };
 
@@ -203,7 +148,7 @@ export function HeroCarousel() {
     }
   };
 
-  const activeSlide = HERO_SLIDES[activeIndex];
+  const activeSlide = slides[Math.min(activeIndex, slides.length - 1)];
   const shouldAnimateContent = introReady && !prefersReducedMotion;
   const accent = activeSlide.headline.endsWith(activeSlide.headlineAccent)
     ? activeSlide.headlineAccent
@@ -227,7 +172,7 @@ export function HeroCarousel() {
         aria-hidden="true"
         style={prefersReducedMotion ? undefined : { y: bgY }}
       >
-        {HERO_SLIDES.map((slide, idx) => {
+        {slides.map((slide, idx) => {
           const isActive = idx === activeIndex;
           const shouldRenderImage = idx === 0 || isActive || loadDeferredSlides;
 
@@ -280,7 +225,7 @@ export function HeroCarousel() {
           key={`slide-content-${activeSlide.id}-${slideRevision}`}
           role="group"
           aria-roledescription="slide"
-          aria-label={`Slide ${activeIndex + 1} of ${HERO_SLIDES.length}: ${activeSlide.pillar}`}
+          aria-label={`Slide ${activeIndex + 1} of ${slides.length}: ${activeSlide.pillar}`}
           aria-live={!isAutoRotationActive ? 'polite' : 'off'}
           className={`w-full max-w-2xl lg:max-w-[660px] select-text ${
             !introReady ? 'opacity-0' : ''
@@ -327,33 +272,33 @@ export function HeroCarousel() {
           >
             <Link
               prefetch={false}
-              href="/services"
+              href={activeSlide.primaryCtaHref || '/services'}
               onClick={() =>
                 trackConversionEvent(
                   'consultation_cta',
                   pathname || '/',
-                  `Hero Slide ${activeSlide.number}: Explore Our Services`,
+                  `Hero Slide ${activeIndex + 1}: ${activeSlide.primaryCtaLabel}`,
                 )
               }
               className="btn-shine btn-glow btn-lift group inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-full bg-[#0CA42D] hover:bg-[#098924] text-white text-sm sm:text-[15px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
             >
-              <span>Explore Our Services</span>
+              <span>{activeSlide.primaryCtaLabel}</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
 
             <Link
               prefetch={false}
-              href="/consultation"
+              href={activeSlide.secondaryCtaHref || '/consultation'}
               onClick={() =>
                 trackConversionEvent(
                   'consultation_cta',
                   pathname || '/',
-                  `Hero Slide ${activeSlide.number}: Book a Consultation`,
+                  `Hero Slide ${activeIndex + 1}: ${activeSlide.secondaryCtaLabel}`,
                 )
               }
               className="btn-lift inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-full bg-transparent border border-white/85 hover:bg-white text-white hover:text-[#042F5E] text-sm sm:text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#042F5E] whitespace-nowrap shrink-0"
             >
-              <span>Book a Consultation</span>
+              <span>{activeSlide.secondaryCtaLabel}</span>
             </Link>
           </div>
 
@@ -390,9 +335,9 @@ export function HeroCarousel() {
           <div
             role="tablist"
             aria-label="Choose a hero slide"
-            className="grid grid-cols-3 gap-3 sm:gap-4 w-44 sm:w-56"
+            className="grid gap-3 sm:gap-4 w-44 sm:w-56" style={{ gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))` }}
           >
-            {HERO_SLIDES.map((slide, idx) => {
+            {slides.map((slide, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <button

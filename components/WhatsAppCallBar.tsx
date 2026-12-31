@@ -6,6 +6,7 @@ import { Phone, MessageSquare, Mail, Calendar } from 'lucide-react';
 import { formatTelUrl, formatWhatsAppUrl } from '@/lib/site-settings';
 import { trackConversionEvent } from '@/lib/analytics';
 import { useFirebase } from './FirebaseProvider';
+import { parsePageCopy } from '@/lib/page-copy';
 
 interface WhatsAppCallBarProps {
   prefillMessage?: string;
@@ -37,14 +38,14 @@ const TONES = {
 } as const;
 
 export function WhatsAppCallBar({
-  prefillMessage = 'Hello ICE Digital Services, I would like to book a consultation for my business.',
+  prefillMessage,
   tone = 'light',
 }: WhatsAppCallBarProps) {
   const pathname = usePathname();
   const { siteSettings } = useFirebase();
   const t = TONES[tone];
 
-  const waUrl = formatWhatsAppUrl(siteSettings.whatsappNumber, prefillMessage);
+  const waUrl = formatWhatsAppUrl(siteSettings.whatsappNumber, prefillMessage ?? parsePageCopy(siteSettings.pageCopyJson).consultation.whatsappPrefill);
   const telUrl = formatTelUrl(siteSettings.businessPhone);
 
   const rowBase =

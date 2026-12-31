@@ -3,15 +3,19 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Download, Printer, CheckSquare, Square, ArrowRight } from 'lucide-react';
-import { SME_CHECKLIST_SECTIONS } from '@/lib/content';
+import { parsePageCopy } from '@/lib/page-copy';
+import { useFirebase } from '@/components/FirebaseProvider';
 import { trackConversionEvent } from '@/lib/analytics';
 import { HeroFade, RevealSection } from '@/components/MotionPrimitives';
 
 export default function ChecklistPage() {
+  const { siteSettings } = useFirebase();
+  const copy = parsePageCopy(siteSettings.pageCopyJson).checklist;
+  const sections = copy.sections;
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [privacyAcknowledged, setPrivacyAcknowledged] = useState(true);
 
-  const totalItems = SME_CHECKLIST_SECTIONS.reduce((sum, s) => sum + s.items.length, 0);
+  const totalItems = sections.reduce((sum, s) => sum + s.items.length, 0);
   const completedCount = Object.values(checkedItems).filter(Boolean).length;
 
   function toggleItem(key: string) {
@@ -28,7 +32,7 @@ export default function ChecklistPage() {
       '========================================================================',
       '',
     ];
-    SME_CHECKLIST_SECTIONS.forEach((section) => {
+    sections.forEach((section) => {
       lines.push(section.title);
       section.items.forEach((item, idx) => {
         const key = `${section.title}-${idx}`;
@@ -57,15 +61,15 @@ export default function ChecklistPage() {
           <HeroFade delayStep={0}>
             <div className="glass-chip-dark inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-[#5BE07F] uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              <span>Lead Resource · Self-Audit Tool</span>
+              <span>{copy.eyebrow}</span>
             </div>
             <h1 className="mt-3 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Nigerian SME Business Records Checklist
+              {copy.heading}
             </h1>
           </HeroFade>
           <HeroFade delayStep={1}>
             <p className="mt-3 text-base text-slate-200 max-w-2xl leading-relaxed">
-              Use this 20-point operational checklist to spot gaps across daily POS reconciliations, physical stock counts, food/beverage production costing, and staff approvals.
+              {copy.intro}
             </p>
           </HeroFade>
 
@@ -77,7 +81,7 @@ export default function ChecklistPage() {
               className="btn-shine btn-glow btn-lift inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-b from-[#10B534] to-[#0A9628] hover:from-[#0CA42D] hover:to-[#098924] disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>Download Checklist (.txt)</span>
+              <span>{copy.download}</span>
             </button>
 
             <button
@@ -89,7 +93,7 @@ export default function ChecklistPage() {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-white/30 bg-white/10 hover:bg-white text-white hover:text-[#042F5E] text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] cursor-pointer"
             >
               <Printer className="w-4 h-4" />
-              <span>Print / Save as PDF</span>
+              <span>{copy.print}</span>
             </button>
 
             <span className="text-xs font-mono font-semibold text-slate-200 tabular-nums">
@@ -110,7 +114,7 @@ export default function ChecklistPage() {
               <Link href="/privacy" className="text-white font-medium underline">
                 Privacy Notice
               </Link>{' '}
-              (your checklist ticks stay locally in your browser unless you submit a consultation request).
+              {copy.privacyNote}
             </label>
           </div>
         </div>
@@ -118,7 +122,7 @@ export default function ChecklistPage() {
 
       <section className="ice-ambient py-12">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {SME_CHECKLIST_SECTIONS.map((section, sectionIdx) => (
+          {sections.map((section, sectionIdx) => (
             <RevealSection key={section.title} delay={sectionIdx * 0.04} className="glass-panel rounded-2xl p-6">
               <h2 className="text-lg font-bold text-[#042F5E]">{section.title}</h2>
               <div className="mt-4 space-y-3">
@@ -149,16 +153,16 @@ export default function ChecklistPage() {
 
           <RevealSection className="ice-aurora rounded-2xl border border-white/10 bg-[#042F5E] text-white p-8 shadow-[0_30px_60px_-30px_rgba(4,47,94,0.6)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
-              <h2 className="text-xl font-bold text-white">Found gaps on this checklist?</h2>
+              <h2 className="text-xl font-bold text-white">{copy.ctaHeading}</h2>
               <p className="mt-1 text-sm text-slate-300">
-                Book a consultation and we will help you put clean daily controls in place.
+                {copy.ctaCopy}
               </p>
             </div>
             <Link
               href="/consultation"
               className="btn-shine btn-glow btn-lift inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-gradient-to-b from-[#10B534] to-[#0A9628] hover:from-[#0CA42D] hover:to-[#098924] text-white text-sm font-semibold whitespace-nowrap shrink-0"
             >
-              <span>Book a Consultation</span>
+              <span>{copy.cta}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </RevealSection>

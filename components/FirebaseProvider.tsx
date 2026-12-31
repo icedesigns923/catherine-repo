@@ -99,6 +99,8 @@ function mergeSiteSettings(d: Partial<SiteSettingsData> | Record<string, unknown
       typeof d.approvedTestimonialsJson === 'string'
         ? d.approvedTestimonialsJson
         : DEFAULT_SITE_SETTINGS.approvedTestimonialsJson,
+    pageCopyJson: typeof d.pageCopyJson === 'string' ? d.pageCopyJson : '',
+    heroSlidesJson: typeof d.heroSlidesJson === 'string' ? d.heroSlidesJson : '',
   };
 }
 

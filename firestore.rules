@@ -265,8 +265,8 @@ service cloud.firestore {
     }
 
     function isValidSiteSettings(data) {
-      return data.keys().hasAll(['businessPhone', 'whatsappNumber', 'businessEmail', 'officeLocation', 'bookingCalendarUrl', 'heroHeadline', 'heroSupportingCopy', 'primaryCtaLabel', 'secondaryCtaLabel', 'aboutStory', 'approvedTestimonialsJson', 'updatedBy', 'updatedAt'])
-        && data.keys().hasOnly(['businessPhone', 'whatsappNumber', 'businessEmail', 'officeLocation', 'bookingCalendarUrl', 'heroHeadline', 'heroSupportingCopy', 'primaryCtaLabel', 'secondaryCtaLabel', 'aboutStory', 'approvedTestimonialsJson', 'updatedBy', 'updatedAt'])
+      return data.keys().hasAll(['businessPhone', 'whatsappNumber', 'businessEmail', 'officeLocation', 'bookingCalendarUrl', 'heroHeadline', 'heroSupportingCopy', 'primaryCtaLabel', 'secondaryCtaLabel', 'aboutStory', 'approvedTestimonialsJson', 'pageCopyJson', 'heroSlidesJson', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['businessPhone', 'whatsappNumber', 'businessEmail', 'officeLocation', 'bookingCalendarUrl', 'heroHeadline', 'heroSupportingCopy', 'primaryCtaLabel', 'secondaryCtaLabel', 'aboutStory', 'approvedTestimonialsJson', 'pageCopyJson', 'heroSlidesJson', 'updatedBy', 'updatedAt'])
         && data.businessPhone is string && data.businessPhone.size() <= 40
         && data.whatsappNumber is string && data.whatsappNumber.size() <= 40
         && data.businessEmail is string && data.businessEmail.size() <= 180
@@ -278,6 +278,8 @@ service cloud.firestore {
         && data.secondaryCtaLabel is string && data.secondaryCtaLabel.size() <= 60
         && data.aboutStory is string && data.aboutStory.size() <= 4000
         && data.approvedTestimonialsJson is string && data.approvedTestimonialsJson.size() <= 10000
+        && (!('pageCopyJson' in data) || (data.pageCopyJson is string && data.pageCopyJson.size() <= 90000))
+        && (!('heroSlidesJson' in data) || (data.heroSlidesJson is string && data.heroSlidesJson.size() <= 30000))
         && isValidId(data.updatedBy)
         && data.updatedAt is timestamp;
     }

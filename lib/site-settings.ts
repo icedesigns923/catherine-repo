@@ -20,6 +20,8 @@ export interface SiteSettingsData {
   secondaryCtaLabel: string;
   aboutStory: string;
   approvedTestimonialsJson: string;
+  pageCopyJson: string;
+  heroSlidesJson: string;
 }
 
 export const LEGACY_DEFAULT_HERO_HEADLINE =
@@ -49,6 +51,8 @@ export const DEFAULT_SITE_SETTINGS: SiteSettingsData = {
   aboutStory:
     'ICE Digital Services is founder-led by Catherine Eziamaka Igboanugo in Lagos, Nigeria. Catherine works as a Business Operations and Records Officer and brings a background in business analysis and product and project management. Building as a record keeper to remove workbook stress, she customises systems around how a business actually operates—its records, stock, sales, approvals and daily routines—rather than forcing the business into generic software.',
   approvedTestimonialsJson: '[]',
+  pageCopyJson: '',
+  heroSlidesJson: '',
 };
 
 export function resolveSiteSettingString(

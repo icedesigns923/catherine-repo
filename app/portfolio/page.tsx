@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPublishedPortfolio } from '@/lib/public-firestore';
 import { SafeImage } from '@/components/SafeImage';
+import { PageCopyText } from '@/components/PageCopyText';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -18,17 +19,16 @@ export default async function PortfolioPage() {
     <div className="bg-white">
       <section className="bg-[#042F5E] text-white py-14 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">Portfolio Projects</h1>
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight"><PageCopyText path="indexes.portfolio.heading" /></h1>
           <p className="mt-4 text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
-            Real systems, honestly described. Client names appear only with written permission;
-            otherwise projects are anonymised.
+            <PageCopyText path="indexes.portfolio.intro" />
           </p>
         </div>
       </section>
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {projects.length === 0 ? (
-            <p className="text-slate-600">Portfolio projects are being prepared. Please check back soon.</p>
+            <p className="text-slate-600"><PageCopyText path="indexes.portfolio.empty" /></p>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => (
@@ -40,7 +40,7 @@ export default async function PortfolioPage() {
                   <h2 className="mt-1 text-lg font-bold text-[#042F5E]">{p.title}</h2>
                   {p.clientName && <p className="text-sm text-slate-500">{p.clientName}</p>}
                   <p className="mt-2 text-sm text-slate-600 leading-relaxed">{p.summary}</p>
-                  <span className="mt-3 inline-block text-sm font-semibold text-[#0CA42D]">Read case study →</span>
+                  <span className="mt-3 inline-block text-sm font-semibold text-[#0CA42D]"><PageCopyText path="indexes.portfolio.read" /></span>
                 </Link>
               ))}
             </div>

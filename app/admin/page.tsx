@@ -26,6 +26,7 @@ import { AdminContentManager } from '@/components/admin/AdminContentManager';
 import { AdminClientsDocs } from '@/components/admin/AdminClientsDocs';
 import { AdminSettingsUsers } from '@/components/admin/AdminSettingsUsers';
 import { AdminPortfolio } from '@/components/admin/AdminPortfolio';
+import { AdminPageCopy } from '@/components/admin/AdminPageCopy';
 import { useFirebase } from '@/components/FirebaseProvider';
 
 const NAV_ITEMS = [
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   { id: 'portfolio', label: 'Portfolio Projects', icon: Briefcase },
   { id: 'software', label: 'Software Guides', icon: Cpu },
   { id: 'media', label: 'Media Library', icon: ImageIcon },
+  { id: 'page-copy', label: 'Slides & Page Copy', icon: FileText },
   { id: 'settings', label: 'Site Settings', icon: Settings },
   { id: 'users', label: 'Users & Roles', icon: UserCheck },
   { id: 'audit', label: 'Audit Log', icon: History },
@@ -143,6 +145,7 @@ export default function AdminDashboardPage() {
             {activeTab === 'portfolio' && <AdminPortfolio />}
             {activeTab === 'software' && <AdminContentManager mode="software" />}
             {activeTab === 'media' && <AdminContentManager mode="media" />}
+            {activeTab === 'page-copy' && <AdminPageCopy />}
             {activeTab === 'settings' && <AdminSettingsUsers mode="settings" />}
             {activeTab === 'users' && <AdminSettingsUsers mode="users" />}
             {activeTab === 'audit' && <AdminSettingsUsers mode="audit" />}

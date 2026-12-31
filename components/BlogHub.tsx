@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { PageCopyText } from './PageCopyText';
 import { Search, ArrowRight, BookOpen } from 'lucide-react';
 import { CategorySeed } from '@/lib/content';
 import { PublicPost } from '@/lib/public-firestore';
@@ -43,18 +44,18 @@ export function BlogHub({
           <HeroFade delayStep={0}>
             <div className="glass-chip-dark inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold tracking-[0.18em] text-[#5BE07F] uppercase">
               <span className="w-1.5 h-1.5 rounded-full bg-[#34D663] shadow-[0_0_8px_rgba(52,214,99,0.9)]" />
-              <span>Blog &amp; SME Resources</span>
+              <span><PageCopyText path="indexes.blog.eyebrow" /></span>
             </div>
             <h1
               className="mt-3 text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white max-w-3xl leading-[1.15]"
               style={{ textWrap: 'balance' }}
             >
-              Practical guides on bookkeeping, inventory, production, and business controls.
+              <PageCopyText path="indexes.blog.heading" />
             </h1>
           </HeroFade>
           <HeroFade delayStep={1}>
             <p className="mt-3 text-base text-slate-200 max-w-2xl">
-              Written specifically for Nigerian SME owners, finance clerks, storekeepers, and production leads.
+              <PageCopyText path="indexes.blog.intro" />
             </p>
           </HeroFade>
 

@@ -46,6 +46,8 @@ export interface PublicSiteSettings {
   secondaryCtaLabel: string;
   aboutStory: string;
   approvedTestimonialsJson: string;
+  pageCopyJson: string;
+  heroSlidesJson: string;
 }
 
 interface FirestoreRestValue {
@@ -147,6 +149,8 @@ async function checkSiteSettingsDoc(): Promise<{ exists: boolean; data: Partial<
           DEFAULT_SITE_SETTINGS.aboutStory,
         ),
         approvedTestimonialsJson: readString(f, 'approvedTestimonialsJson', '[]'),
+        pageCopyJson: readString(f, 'pageCopyJson', ''),
+        heroSlidesJson: readString(f, 'heroSlidesJson', ''),
       },
     };
   } catch {
