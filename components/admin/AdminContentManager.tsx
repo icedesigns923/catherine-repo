@@ -23,6 +23,7 @@ import { uploadMediaFile, deleteStoredFile, downloadStoredFile, fetchStoredFileB
 import { mediaPreviewKind, mediaFileName, type MediaPreviewKind } from '@/lib/media-preview';
 import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
+import { IMAGE_PRESETS } from '@/lib/image-presets';
 
 function makeDocId(prefix: string): string {
   return `${prefix}_${Date.now()}`;
@@ -49,13 +50,6 @@ function isValidPublicImagePathOrUrl(val: string): boolean {
     return false;
   }
 }
-
-const IMAGE_PRESETS = [
-  { label: 'SME Operations Review', value: '/images/hero_sme_operations_1796765481255.jpg' },
-  { label: 'Finance & Accounting Review', value: '/images/service_finance_review_1796765481151.jpg' },
-  { label: 'Inventory & Warehouse Control', value: '/images/service_inventory_warehouse_1796765480558.jpg' },
-  { label: 'Beverage & Production Floor', value: '/images/service_beverage_production_1796765480898.jpg' },
-];
 
 const INITIAL_POST_FORM = () => ({
   id: '',

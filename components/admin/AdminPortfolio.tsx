@@ -10,6 +10,7 @@ import { useFirebase } from '@/components/FirebaseProvider';
 import {
   PortfolioProject, PortfolioStatus, slugifyPortfolio, validatePortfolioInput,
 } from '@/lib/portfolio';
+import { IMAGE_PRESETS } from '@/lib/image-presets';
 
 const EMPTY: Omit<PortfolioProject, 'id'> = {
   title: '', slug: '', summary: '', body: '', sector: '', clientName: '',
@@ -104,8 +105,35 @@ export function AdminPortfolio() {
           <input type="checkbox" checked={form.permissionConfirmed} onChange={(e) => set({ permissionConfirmed: e.target.checked })} />
           Written permission to name client confirmed
         </label>
-        <div><label className={label}>Image URL / path</label><input className={field} value={form.imageUrl} onChange={(e) => set({ imageUrl: e.target.value })} placeholder="/images/... or https://..." /></div>
-        <div><label className={label}>Image alt text</label><input className={field} value={form.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} /></div>
+        <div>
+          <label className={label}>Image preset</label>
+          <select
+            className={field}
+            value={IMAGE_PRESETS.some((p) => p.value === form.imageUrl) ? form.imageUrl : ''}
+            onChange={(e) => {
+              const preset = IMAGE_PRESETS.find((p) => p.value === e.target.value);
+              if (!preset) return;
+              const altIsPreset = IMAGE_PRESETS.some((p) => p.alt === form.imageAlt);
+              set({ imageUrl: preset.value, imageAlt: !form.imageAlt.trim() || altIsPreset ? preset.alt : form.imageAlt });
+            }}
+          >
+            <option value="">Custom path or URL below</option>
+            {IMAGE_PRESETS.map((preset) => (
+              <option key={preset.value} value={preset.value}>{preset.label}</option>
+            ))}
+          </select>
+          <p className="mt-1 text-xs text-slate-500">Pick a preset — no image URL needed. For a production/retail case study, “Beverage &amp; Production Floor” fits.</p>
+          {form.imageUrl.trim() && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={form.imageUrl} alt={form.imageAlt || 'Portfolio image preview'} className="mt-2 h-28 w-full rounded-lg object-cover" />
+          )}
+        </div>
+        <div>
+          <label className={label}>Image URL / path (only if not using a preset)</label>
+          <input className={field} value={form.imageUrl} onChange={(e) => set({ imageUrl: e.target.value })} placeholder="/images/... or https://..." />
+          <label className={`${label} mt-3`}>Image alt text</label>
+          <input className={field} value={form.imageAlt} onChange={(e) => set({ imageAlt: e.target.value })} />
+        </div>
         <div><label className={label}>Related service slug</label><input className={field} value={form.relatedServiceSlug} onChange={(e) => set({ relatedServiceSlug: e.target.value })} /></div>
         <div><label className={label}>Display order</label><input type="number" min={0} max={100} className={field} value={form.displayOrder} onChange={(e) => set({ displayOrder: Number(e.target.value) || 0 })} /></div>
       </div>
