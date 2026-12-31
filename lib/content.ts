@@ -40,6 +40,7 @@ export interface PostSeed {
   authorName: string;
   featuredImage: string;
   featuredImageAlt: string;
+  videoUrl?: string;
   seoTitle: string;
   metaDescription: string;
   relatedServiceSlug: ServiceSlug;

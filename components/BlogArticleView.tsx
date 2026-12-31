@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { PublicPost, PublicService } from '@/lib/public-firestore';
 import { SafeImage } from './SafeImage';
+import { VideoEmbed } from './VideoEmbed';
 import {
   HeroFade,
   ImageFade,
@@ -126,6 +127,8 @@ export function BlogArticleView({
             className="object-cover"
           />
         </ImageFade>
+
+        {post.videoUrl && <div className="mb-8 -mt-2"><VideoEmbed videoUrl={post.videoUrl} title={post.title} /></div>}
 
         <RevealSection className="max-w-none">{renderSafeArticleBlocks(post.body)}</RevealSection>
 

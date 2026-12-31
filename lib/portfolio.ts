@@ -1,3 +1,5 @@
+import { validateVideoUrl } from './video-link';
+
 export type PortfolioStatus = 'draft' | 'published' | 'archived';
 
 export interface PortfolioProject {
@@ -11,6 +13,7 @@ export interface PortfolioProject {
   permissionConfirmed: boolean;
   imageUrl: string;
   imageAlt: string;
+  videoUrl: string;
   relatedServiceSlug: string;
   displayOrder: number;
   status: PortfolioStatus;
@@ -36,5 +39,7 @@ export function validatePortfolioInput(p: Omit<PortfolioProject, 'id'>): string 
   if (p.imageUrl.trim() && !p.imageUrl.trim().startsWith('/') && !p.imageUrl.trim().startsWith('https://')) {
     return 'Image must be a /images/... path or public https:// URL (Media Library files are private).';
   }
+  const videoError = validateVideoUrl(p.videoUrl || '');
+  if (videoError) return videoError;
   return null;
 }

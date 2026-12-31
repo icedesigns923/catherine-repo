@@ -25,6 +25,7 @@ import { describeClientError, stageError } from '@/lib/client-errors';
 import { useFirebase } from '../FirebaseProvider';
 import { IMAGE_PRESETS } from '@/lib/image-presets';
 import { PublicImageUpload } from './PublicImageUpload';
+import { validateVideoUrl } from '@/lib/video-link';
 
 function makeDocId(prefix: string): string {
   return `${prefix}_${Date.now()}`;
@@ -63,6 +64,7 @@ const INITIAL_POST_FORM = () => ({
   authorName: 'ICE Editorial Team',
   featuredImage: '/images/hero_sme_operations_1796765481255.jpg',
   featuredImageAlt: 'ICE Digital Services resource guide',
+  videoUrl: '',
   seoTitle: '',
   metaDescription: '',
   relatedServiceSlug: 'bookkeeping-financial-management',
@@ -237,6 +239,8 @@ export function AdminContentManager({
       if (body.length < 20 || body.length > 30000) {
         throw new Error('Article body must be between 20 and 30,000 characters.');
       }
+      const videoError = validateVideoUrl(postForm.videoUrl || '');
+      if (videoError) throw new Error(videoError);
       if (!isValidPublicImagePathOrUrl(postForm.featuredImage)) {
         throw new Error(
           'Featured image must be a local /images/... path or a public https:// image URL (private storage files cannot load for public visitors).',
@@ -263,6 +267,7 @@ export function AdminContentManager({
         authorId: user.uid,
         featuredImage: (postForm.featuredImage.trim() || '/images/hero_sme_operations_1796765481255.jpg').slice(0, 500),
         featuredImageAlt: (postForm.featuredImageAlt.trim() || title).slice(0, 240),
+        videoUrl: (postForm.videoUrl || '').trim().slice(0, 500),
         seoTitle: (postForm.seoTitle.trim() || title).slice(0, 120),
         metaDescription: (postForm.metaDescription.trim() || excerpt).slice(0, 220),
         canonicalUrl: `/blog/${slug}`,
@@ -752,6 +757,7 @@ export function AdminContentManager({
                               authorName: String(p.authorName || 'ICE Editorial Team'),
                               featuredImage: String(p.featuredImage || '/images/hero_sme_operations_1796765481255.jpg'),
                               featuredImageAlt: String(p.featuredImageAlt || ''),
+                              videoUrl: String(p.videoUrl || ''),
                               seoTitle: String(p.seoTitle || ''),
                               metaDescription: String(p.metaDescription || ''),
                               relatedServiceSlug: String(p.relatedServiceSlug || 'bookkeeping-financial-management'),
@@ -926,6 +932,18 @@ export function AdminContentManager({
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-[#042F5E] mb-1">Video URL (optional — YouTube or Vimeo link)</label>
+              <input
+                maxLength={500}
+                value={postForm.videoUrl || ''}
+                onChange={(e) => setPostForm({ ...postForm, videoUrl: e.target.value })}
+                placeholder="https://www.youtube.com/watch?v=... or https://vimeo.com/123456789"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono"
+              />
+              <p className="mt-1 text-xs text-slate-500">Paste the video page link — it plays embedded in the article. Blank = no video. No autoplay.</p>
             </div>
 
             <div>
